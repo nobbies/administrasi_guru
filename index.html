@@ -3146,14 +3146,17 @@
     }
 
     function renderAlumniTable() {
-      const list = MASTER_DATA.alumni || [];
+      const list = Array.isArray(MASTER_DATA.alumni) ? MASTER_DATA.alumni : [];
       const selTahun = document.getElementById('filter-alumni-tahun');
       const tbody = document.getElementById('tbody-mst-alumni');
       if (!selTahun || !tbody) return;
 
       // Isi opsi filter tahun lulus secara dinamis
       const prevTahun = selTahun.value;
-      const uniqueTahun = [...new Set(list.map(a => String(a.Tahun_Lulus || '').trim()).filter(Boolean))].sort().reverse();
+      const uniqueTahun = [...new Set(
+        list.map(a => String(a.Tahun_Lulus || a.tahun_lulus || '').trim()).filter(Boolean)
+      )].sort().reverse();
+
       selTahun.innerHTML = `<option value="">Semua Tahun Lulus (${list.length} Alumni)</option>`;
       uniqueTahun.forEach(th => {
         selTahun.innerHTML += `<option value="${th}">Lulusan Tahun ${th}</option>`;
@@ -3161,36 +3164,42 @@
       if (prevTahun && uniqueTahun.includes(prevTahun)) selTahun.value = prevTahun;
 
       const filterTh = selTahun.value;
-      const q = (document.getElementById('cari-alumni').value || '').toLowerCase();
+      const q = (document.getElementById('cari-alumni')?.value || '').toLowerCase().trim();
 
       const filtered = list.filter(a => {
-        const matchTh = filterTh ? String(a.Tahun_Lulus).trim() === filterTh : true;
-        const matchQ = q ? (
-          String(a.Nama_Lengkap).toLowerCase().includes(q) ||
-          String(a.NIS).toLowerCase().includes(q) ||
-          String(a.Kelas_Terakhir).toLowerCase().includes(q)
-        ) : true;
+        const th = String(a.Tahun_Lulus || a.tahun_lulus || '').trim();
+        const nama = String(a.Nama_Lengkap || a.nama_lengkap || '').toLowerCase();
+        const nis = String(a.NIS || a.nis || '').toLowerCase();
+        const kls = String(a.Kelas_Terakhir || a.kelas_terakhir || a.Kelas || '').toLowerCase();
+
+        const matchTh = filterTh ? th === filterTh : true;
+        const matchQ = q ? (nama.includes(q) || nis.includes(q) || kls.includes(q)) : true;
         return matchTh && matchQ;
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">Belum ada data alumni yang cocok.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">Belum ada data alumni yang cocok (${list.length} total data di server).</td></tr>`;
         return;
       }
 
       tbody.innerHTML = '';
       filtered.forEach((a, idx) => {
-        const fotoUrl = fixDrivePhoto(a.Foto_URL);
+        const th = a.Tahun_Lulus || a.tahun_lulus || '-';
+        const nis = a.NIS || a.nis || '-';
+        const nama = a.Nama_Lengkap || a.nama_lengkap || '-';
+        const kls = a.Kelas_Terakhir || a.kelas_terakhir || a.Kelas || '-';
+        const fotoUrl = fixDrivePhoto(a.Foto_URL || a.Foto_Siswa || '');
+
         tbody.innerHTML += `
           <tr>
             <td>${idx + 1}</td>
             <td>
               <img src="${fotoUrl}" loading="lazy" referrerpolicy="no-referrer" style="width:42px; height:54px; object-fit:cover; border-radius:6px; border:1px solid var(--border);">
             </td>
-            <td><span style="background:#dcfce7; color:#15803d; font-weight:800; padding:3px 9px; border-radius:6px; font-size:12px;">${a.Tahun_Lulus || '-'}</span></td>
-            <td>${a.NIS || '-'}</td>
-            <td><strong>${a.Nama_Lengkap || '-'}</strong></td>
-            <td>${a.Kelas_Terakhir || '-'}</td>
+            <td><span style="background:#dcfce7; color:#15803d; font-weight:800; padding:3px 9px; border-radius:6px; font-size:12px;">${th}</span></td>
+            <td>${nis}</td>
+            <td><strong>${nama}</strong></td>
+            <td>${kls}</td>
           </tr>`;
       });
     }
