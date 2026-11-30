@@ -1398,8 +1398,16 @@
     function switchMasterTab(tabName) {
       document.querySelectorAll('.master-subpane').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.master-tab-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById('mtab-pane-' + tabName).classList.remove('hidden');
-      document.getElementById('mtab-btn-' + tabName).classList.add('active');
+      
+      const pane = document.getElementById('mtab-pane-' + tabName);
+      const btn = document.getElementById('mtab-btn-' + tabName);
+      if (pane) pane.classList.remove('hidden');
+      if (btn) btn.classList.add('active');
+
+      // Otomatis render data alumni saat tab Data Alumni dibuka
+      if (tabName === 'alumni' && typeof renderAlumniTable === 'function') {
+        renderAlumniTable();
+      }
     }
 
     let SELECTED_FOTO_FILES = [];
@@ -1929,6 +1937,7 @@
             </tr>`;
         });
       }
+    renderAlumniTable();
     }
 
     function openEditModal(sheetName, rowIndex) {
