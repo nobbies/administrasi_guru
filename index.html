@@ -1330,6 +1330,11 @@
           </div>
         </div>
 
+        <label id="wrap-promo-wali" style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:700; color:#1d4ed8; margin-bottom:10px; cursor:pointer;">
+          <input type="checkbox" id="promo-pindah-wali" checked style="width:17px; height:17px;">
+          <span>Ikut pindahkan Wali Kelas ke kelas tujuan (kosongkan wali di kelas asal)</span>
+        </label>
+        
         <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:700; color:#047857; margin-bottom:14px; cursor:pointer;">
           <input type="checkbox" id="promo-auto-backup" checked style="width:17px; height:17px;">
           <span>Buat backup otomatis di Google Drive sebelum memproses kenaikan kelas</span>
@@ -3114,6 +3119,7 @@
       const mode = document.getElementById('promo-mode').value;
       const isLulus = (mode === 'luluskanKelas');
       document.getElementById('wrap-promo-tujuan').classList.toggle('hidden', isLulus);
+      document.getElementById('wrap-promo-wali').classList.toggle('hidden', isLulus);
       document.getElementById('wrap-promo-tahun').classList.toggle('hidden', !isLulus);
     }
 
@@ -3246,6 +3252,7 @@
       const inputTujuanBaru = (document.getElementById('promo-kelas-tujuan-baru')?.value || '').trim();
       const kelasTujuan = (selTujuan === '__NEW__') ? inputTujuanBaru : selTujuan;
       const tahunLulus = document.getElementById('promo-tahun-lulus').value.trim() || new Date().getFullYear();
+      const pindahWali = document.getElementById('promo-pindah-wali')?.checked === true;
       const backup = document.getElementById('promo-auto-backup').checked;
 
       if (!kelasAsal) return alert('Pilih Kelas Asal terlebih dahulu!');
@@ -3260,7 +3267,8 @@
       const pesanKonfirmasi = (mode === 'luluskanKelas')
         ? `Luluskan ${jumlahSiswa} siswa dari kelas "${kelasAsal}" ke arsip Data Alumni (Tahun Lulus ${tahunLulus})?`
         : `Pindahkan ${jumlahSiswa} siswa dari kelas "${kelasAsal}" ke "${kelasTujuan}"?` +
-          (selTujuan === '__NEW__' ? `\n\n(Kelas "${kelasTujuan}" juga akan otomatis ditambahkan ke Master Kelas)` : '');
+          (pindahWali ? `\n• Wali Kelas dari "${kelasAsal}" juga akan dipindahkan ke "${kelasTujuan}".` : '') +
+          (selTujuan === '__NEW__' ? `\n• Kelas "${kelasTujuan}" otomatis ditambahkan ke Master Kelas.` : '');
 
       if (!confirm(pesanKonfirmasi)) return;
 
@@ -3275,6 +3283,7 @@
           kelasAsal: kelasAsal,
           kelasTujuan: kelasTujuan,
           tahunLulus: tahunLulus,
+          pindahWali: pindahWali,
           backup: backup
         });
         const inputBaruEl = document.getElementById('promo-kelas-tujuan-baru');
@@ -3286,7 +3295,7 @@
         if (mode === 'luluskanKelas') {
           alert(`Berhasil! ${res.affected} siswa kelas ${kelasAsal} telah dipindahkan ke Data Alumni (${tahunLulus}).`);
         } else {
-          alert(`Berhasil! ${res.affected} siswa telah dipindahkan ke kelas ${kelasTujuan}.`);
+          alert(`Berhasil! ${res.affected} siswa telah dipindahkan ke kelas ${kelasTujuan}${pindahWali ? ' beserta Wali Kelasnya' : ''}.`);
         }
       } catch (err) {
         alert('Gagal memproses kenaikan kelas: ' + (err.message || err));
