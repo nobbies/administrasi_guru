@@ -949,11 +949,12 @@
                   <th>Tahun Lulus</th>
                   <th>NIS</th>
                   <th>Nama Lengkap</th>
+                  <th style="width:65px; text-align:center;">L/P</th>
                   <th>Kelas Terakhir</th>
                 </tr>
               </thead>
               <tbody id="tbody-mst-alumni">
-                <tr><td colspan="6" style="text-align:center; color:var(--muted);">Belum ada data alumni.</td></tr>
+                <tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada data alumni.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1728,37 +1729,45 @@
     function exportTemplateSiswa() {
       const contohKelas = (MASTER_DATA.kelas.length > 0)
         ? (MASTER_DATA.kelas[0].Nama_Kelas || MASTER_DATA.kelas[0].ID_Kelas)
-        : 'X TKJ 1';
+        : '10 TKJ 1';
 
       const wb = XLSX.utils.book_new();
 
-      // Sheet 1: Template Input Siswa
       const templateRows = [
         {
           NIS: '24001',
-          Nama_Lengkap: 'CONTOH NAMA SISWA (HAPUS BARIS INI)',
+          Nama_Lengkap: 'CONTOH SISWA LAKI-LAKI (HAPUS BARIS INI)',
           Kelas: contohKelas,
+          Jenis_Kelamin: 'L',
           Foto_URL: 'https://drive.google.com/file/d/...'
+        },
+        {
+          NIS: '24002',
+          Nama_Lengkap: 'CONTOH SISWA PEREMPUAN (HAPUS BARIS INI)',
+          Kelas: contohKelas,
+          Jenis_Kelamin: 'P',
+          Foto_URL: ''
         }
       ];
       const ws = XLSX.utils.json_to_sheet(templateRows);
       ws['!cols'] = [
-        { wch: 15 }, // NIS
-        { wch: 36 }, // Nama_Lengkap
-        { wch: 18 }, // Kelas
-        { wch: 42 }  // Foto_URL
+        { wch: 15 },
+        { wch: 38 },
+        { wch: 18 },
+        { wch: 16 },
+        { wch: 42 }
       ];
       XLSX.utils.book_append_sheet(wb, ws, 'Template_Siswa');
 
-      // Sheet 2: Daftar Nama Kelas Valid (Sebagai Referensi)
       if (MASTER_DATA.kelas.length > 0) {
         const refKelas = MASTER_DATA.kelas.map(k => ({
           ID_Kelas: k.ID_Kelas || '',
           Nama_Kelas_Valid: k.Nama_Kelas || k.ID_Kelas || '',
+          Tingkat: k.Tingkat || '',
           Wali_Kelas: k.Wali_Kelas || ''
         }));
         const wsRef = XLSX.utils.json_to_sheet(refKelas);
-        wsRef['!cols'] = [{ wch: 16 }, { wch: 24 }, { wch: 28 }];
+        wsRef['!cols'] = [{ wch: 16 }, { wch: 24 }, { wch: 10 }, { wch: 28 }];
         XLSX.utils.book_append_sheet(wb, wsRef, 'Referensi_Kelas');
       }
 
@@ -1788,7 +1797,6 @@
           const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
           jsonRows.forEach((row, idx) => {
-            // Baca nama kolom secara fleksibel (case-insensitive)
             const keys = Object.keys(row);
             const getCol = (candidates) => {
               const foundKey = keys.find(k => candidates.includes(k.trim().toLowerCase()));
@@ -1798,15 +1806,18 @@
             const nis = getCol(['nis', 'nisn', 'id_siswa', 'id']);
             const nama = getCol(['nama_lengkap', 'nama lengkap', 'nama_siswa', 'nama']);
             const kelas = getCol(['kelas', 'rombel', 'nama_kelas']);
+            let rawJk = getCol(['jenis_kelamin', 'jenis kelamin', 'jk', 'gender', 'l/p']).toUpperCase();
+            if (rawJk.startsWith('L')) rawJk = 'L';
+            else if (rawJk.startsWith('P')) rawJk = 'P';
             const foto = getCol(['foto_url', 'foto', 'link_foto', 'foto_siswa']);
 
-            // Abaikan baris kosong atau baris contoh bawaan
-            if (!nama || nama.includes('CONTOH NAMA SISWA')) return;
+            if (!nama || nama.includes('CONTOH SISWA')) return;
 
             PARSED_EXCEL_SISWA.push({
               nis: nis || `SWS-${Date.now()}-${idx + 1}`,
               nama: nama,
               kelas: kelas,
+              jk: rawJk,
               foto: foto
             });
           });
@@ -1927,16 +1938,23 @@
       });
 
       if (filteredSiswa.length === 0) {
-        tbSiswa.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Tidak ada data siswa yang cocok.</td></tr>`;
+        tbSiswa.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Tidak ada data siswa yang cocok.</td></tr>`;
       } else {
         tbSiswa.innerHTML = '';
         filteredSiswa.forEach((s, idx) => {
+          const jk = String(s.Jenis_Kelamin || s.jenis_kelamin || '').trim().toUpperCase();
+          const jkBadge = jk === 'L'
+            ? `<span style="background:#dbeafe; color:#1d4ed8; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">L</span>`
+            : (jk === 'P'
+              ? `<span style="background:#fce7f3; color:#be185d; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">P</span>`
+              : `<span style="color:var(--muted);">-</span>`);
           const hasFoto = (s.Foto_URL || s.Foto_Siswa) ? '<span style="color:#15803d; font-weight:700;">Ada</span>' : '<span style="color:var(--muted);">-</span>';
           tbSiswa.innerHTML += `
             <tr>
               <td>${idx + 1}</td>
               <td>${s.NIS || '-'}</td>
               <td><strong>${s.Nama_Lengkap || '-'}</strong></td>
+              <td style="text-align:center;">${jkBadge}</td>
               <td>${s.Kelas || '-'}</td>
               <td>${hasFoto}</td>
               <td>
@@ -2027,11 +2045,19 @@
           const sel = (String(item.Kelas).trim() === String(namaKls).trim()) ? 'selected' : '';
           kelasOpts += `<option value="${escapeAttr(namaKls)}" ${sel}>${namaKls}</option>`;
         });
+        const jkNow = String(item.Jenis_Kelamin || '').trim().toUpperCase();
         const fotoVal = item.Foto_URL || item.Foto_Siswa || '';
         fieldsEl.innerHTML = `
           <div><label>NIS / ID Siswa</label><input type="text" id="edit-sws-nis" value="${escapeAttr(item.NIS)}" required></div>
           <div><label>Nama Lengkap Siswa</label><input type="text" id="edit-sws-nama" value="${escapeAttr(item.Nama_Lengkap)}" required></div>
           <div><label>Kelas</label><select id="edit-sws-kelas" required>${kelasOpts}</select></div>
+          <div>
+            <label>Jenis Kelamin</label>
+            <select id="edit-sws-jk" required>
+              <option value="L" ${jkNow === 'L' ? 'selected' : ''}>Laki-laki (L)</option>
+              <option value="P" ${jkNow === 'P' ? 'selected' : ''}>Perempuan (P)</option>
+            </select>
+          </div>
           <div><label>Link Foto Google Drive (Opsional)</label><input type="text" id="edit-sws-foto" value="${escapeAttr(fotoVal)}"></div>
         `;
       } else if (sheetName === 'Master_Jadwal') {
@@ -2101,6 +2127,7 @@
           nis: document.getElementById('edit-sws-nis').value.trim(),
           nama: document.getElementById('edit-sws-nama').value.trim(),
           kelas: document.getElementById('edit-sws-kelas').value.trim(),
+          jk: document.getElementById('edit-sws-jk').value,
           foto: document.getElementById('edit-sws-foto').value.trim()
         };
       } else if (sheetName === 'Master_Jadwal') {
@@ -2135,21 +2162,22 @@
       btn.disabled = true;
       btn.innerText = 'MENYIMPAN...';
 
-      const record = {
-        idKelas: document.getElementById('mst-kls-id').value.trim(),
-        namaKelas: document.getElementById('mst-kls-nama').value.trim(),
-        tingkat: document.getElementById('mst-kls-tingkat').value,
-        waliKelas: document.getElementById('mst-kls-wali').value.trim()
-      };
+      const records = [{
+        nis: document.getElementById('mst-sws-nis').value.trim(),
+        nama: document.getElementById('mst-sws-nama').value.trim(),
+        kelas: document.getElementById('mst-sws-kelas').value.trim(),
+        jk: document.getElementById('mst-sws-jk').value,
+        foto: document.getElementById('mst-sws-foto').value.trim()
+      }];
 
       try {
-        await postToDrive({ action: 'tambahMasterKelas', record });
-        document.getElementById('mst-kls-id').value = '';
-        document.getElementById('mst-kls-nama').value = '';
-        document.getElementById('mst-kls-tingkat').value = '';
-        document.getElementById('mst-kls-wali').value = '';
+        await postToDrive({ action: 'tambahMasterSiswa', records });
+        document.getElementById('mst-sws-nis').value = '';
+        document.getElementById('mst-sws-nama').value = '';
+        document.getElementById('mst-sws-jk').value = '';
+        document.getElementById('mst-sws-foto').value = '';
         await initDatabase(USER_PIN, true);
-        alert('Data Kelas berhasil ditambahkan!');
+        alert('Data Siswa berhasil ditambahkan!');
       } catch (err) {
         alert('Gagal menyimpan kelas: ' + err.message);
       } finally {
@@ -3196,7 +3224,6 @@
       const tbody = document.getElementById('tbody-mst-alumni');
       if (!selTahun || !tbody) return;
 
-      // Isi opsi filter tahun lulus secara dinamis
       const prevTahun = selTahun.value;
       const uniqueTahun = [...new Set(
         list.map(a => String(a.Tahun_Lulus || a.tahun_lulus || '').trim()).filter(Boolean)
@@ -3223,7 +3250,7 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">Belum ada data alumni yang cocok (${list.length} total data di server).</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:18px;">Belum ada data alumni yang cocok (${list.length} total data di server).</td></tr>`;
         return;
       }
 
@@ -3232,8 +3259,15 @@
         const th = a.Tahun_Lulus || a.tahun_lulus || '-';
         const nis = a.NIS || a.nis || '-';
         const nama = a.Nama_Lengkap || a.nama_lengkap || '-';
+        const jk = String(a.Jenis_Kelamin || a.jenis_kelamin || '').trim().toUpperCase();
         const kls = a.Kelas_Terakhir || a.kelas_terakhir || a.Kelas || '-';
         const fotoUrl = fixDrivePhoto(a.Foto_URL || a.Foto_Siswa || '');
+
+        const jkBadge = jk === 'L'
+          ? `<span style="background:#dbeafe; color:#1d4ed8; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">L</span>`
+          : (jk === 'P'
+            ? `<span style="background:#fce7f3; color:#be185d; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">P</span>`
+            : `<span style="color:var(--muted);">-</span>`);
 
         tbody.innerHTML += `
           <tr>
@@ -3244,6 +3278,7 @@
             <td><span style="background:#dcfce7; color:#15803d; font-weight:800; padding:3px 9px; border-radius:6px; font-size:12px;">${th}</span></td>
             <td>${nis}</td>
             <td><strong>${nama}</strong></td>
+            <td style="text-align:center;">${jkBadge}</td>
             <td>${kls}</td>
           </tr>`;
       });
