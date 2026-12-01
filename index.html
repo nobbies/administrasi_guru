@@ -2164,22 +2164,21 @@
       btn.disabled = true;
       btn.innerText = 'MENYIMPAN...';
 
-      const records = [{
-        nis: document.getElementById('mst-sws-nis').value.trim(),
-        nama: document.getElementById('mst-sws-nama').value.trim(),
-        kelas: document.getElementById('mst-sws-kelas').value.trim(),
-        jk: document.getElementById('mst-sws-jk').value,
-        foto: document.getElementById('mst-sws-foto').value.trim()
-      }];
+      const record = {
+        idKelas: document.getElementById('mst-kls-id').value.trim(),
+        namaKelas: document.getElementById('mst-kls-nama').value.trim(),
+        tingkat: document.getElementById('mst-kls-tingkat').value,
+        waliKelas: document.getElementById('mst-kls-wali').value.trim()
+      };
 
       try {
-        await postToDrive({ action: 'tambahMasterSiswa', records });
-        document.getElementById('mst-sws-nis').value = '';
-        document.getElementById('mst-sws-nama').value = '';
-        document.getElementById('mst-sws-jk').value = '';
-        document.getElementById('mst-sws-foto').value = '';
+        await postToDrive({ action: 'tambahMasterKelas', record });
+        document.getElementById('mst-kls-id').value = '';
+        document.getElementById('mst-kls-nama').value = '';
+        document.getElementById('mst-kls-tingkat').value = '';
+        document.getElementById('mst-kls-wali').value = '';
         await initDatabase(USER_PIN, true);
-        alert('Data Siswa berhasil ditambahkan!');
+        alert('Data Kelas berhasil ditambahkan!');
       } catch (err) {
         alert('Gagal menyimpan kelas: ' + err.message);
       } finally {
@@ -2225,6 +2224,7 @@
         nis: document.getElementById('mst-sws-nis').value.trim(),
         nama: document.getElementById('mst-sws-nama').value.trim(),
         kelas: document.getElementById('mst-sws-kelas').value.trim(),
+        jk: document.getElementById('mst-sws-jk').value,
         foto: document.getElementById('mst-sws-foto').value.trim()
       }];
 
@@ -2232,6 +2232,7 @@
         await postToDrive({ action: 'tambahMasterSiswa', records });
         document.getElementById('mst-sws-nis').value = '';
         document.getElementById('mst-sws-nama').value = '';
+        document.getElementById('mst-sws-jk').value = '';
         document.getElementById('mst-sws-foto').value = '';
         await initDatabase(USER_PIN, true);
         alert('Data Siswa berhasil ditambahkan!');
@@ -3270,12 +3271,6 @@
             : `<span style="color:var(--muted);">-</span>`);
         const kls = a.Kelas_Terakhir || a.kelas_terakhir || a.Kelas || '-';
         const fotoUrl = fixDrivePhoto(a.Foto_URL || a.Foto_Siswa || '');
-
-        const jkBadge = jk === 'L'
-          ? `<span style="background:#dbeafe; color:#1d4ed8; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">L</span>`
-          : (jk === 'P'
-            ? `<span style="background:#fce7f3; color:#be185d; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">P</span>`
-            : `<span style="color:var(--muted);">-</span>`);
 
         tbody.innerHTML += `
           <tr>
