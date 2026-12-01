@@ -803,6 +803,14 @@
                 <div><label>NIS / ID Siswa</label><input type="text" id="mst-sws-nis" placeholder="Contoh: 24001" required></div>
                 <div><label>Nama Lengkap Siswa</label><input type="text" id="mst-sws-nama" placeholder="Nama lengkap sesuai absen" required></div>
                 <div><label>Kelas</label><select id="mst-sws-kelas" required><option value="" selected disabled>Pilih Kelas...</option></select></div>
+                <div>
+                  <label>Jenis Kelamin</label>
+                  <select id="mst-sws-jk" required>
+                    <option value="" selected disabled>Pilih L/P...</option>
+                    <option value="L">Laki-laki (L)</option>
+                    <option value="P">Perempuan (P)</option>
+                  </select>
+                </div>
                 <div><label>Link Foto Google Drive (Opsional)</label><input type="text" id="mst-sws-foto" placeholder="https://drive.google.com/..."></div>
               </div>
               <button type="submit" id="btn-mst-siswa-1" class="btn btn-success"><i class="fa-solid fa-user-plus"></i> Simpan Siswa</button>
@@ -816,7 +824,7 @@
                     <span class="step-badge">LANGKAH 1</span>
                     <div style="font-weight:800; font-size:14px; color:var(--navy); margin-bottom:4px;">Download Template Excel</div>
                     <p style="font-size:12px; color:var(--muted); line-height:1.45; margin-bottom:12px;">
-                      Unduh file template <strong>.xlsx</strong> dengan format kolom resmi (<code>NIS</code>, <code>Nama_Lengkap</code>, <code>Kelas</code>, <code>Foto_URL</code>) serta daftar referensi nama kelas Anda.
+                      Unduh file template <strong>.xlsx</strong> dengan format kolom resmi (<code>NIS</code>, <code>Nama_Lengkap</code>, <code>Kelas</code>, <code>Jenis_Kelamin</code>, <code>Foto_URL</code>) serta daftar referensi nama kelas Anda.
                     </p>
                   </div>
                   <button type="button" class="btn" style="background:#0d9488; width:100%;" onclick="exportTemplateSiswa()">
@@ -873,7 +881,17 @@
 
           <div class="table-wrap">
             <table>
-              <thead><tr><th style="width:45px;">No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Foto</th><th style="width:105px; text-align:center;">Aksi</th></tr></thead>
+              <thead>
+                <tr>
+                  <th style="width:45px;">No</th>
+                  <th>NIS</th>
+                  <th>Nama Lengkap</th>
+                  <th style="width:65px; text-align:center;">L/P</th>
+                  <th>Kelas</th>
+                  <th>Foto</th>
+                  <th style="width:105px; text-align:center;">Aksi</th>
+                </tr>
+              </thead>
               <tbody id="tbody-mst-siswa"></tbody>
             </table>
           </div>
