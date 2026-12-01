@@ -1942,7 +1942,8 @@
       } else {
         tbSiswa.innerHTML = '';
         filteredSiswa.forEach((s, idx) => {
-          const jk = String(s.Jenis_Kelamin || s.jenis_kelamin || '').trim().toUpperCase();
+          const rawJk = String(s.Jenis_Kelamin || s.jenis_kelamin || '').trim().toUpperCase();
+          const jk = rawJk.startsWith('L') ? 'L' : (rawJk.startsWith('P') ? 'P' : '');
           const jkBadge = jk === 'L'
             ? `<span style="background:#dbeafe; color:#1d4ed8; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">L</span>`
             : (jk === 'P'
@@ -2045,7 +2046,8 @@
           const sel = (String(item.Kelas).trim() === String(namaKls).trim()) ? 'selected' : '';
           kelasOpts += `<option value="${escapeAttr(namaKls)}" ${sel}>${namaKls}</option>`;
         });
-        const jkNow = String(item.Jenis_Kelamin || '').trim().toUpperCase();
+        const rawJkNow = String(item.Jenis_Kelamin || '').trim().toUpperCase();
+        const jkNow = rawJkNow.startsWith('L') ? 'L' : (rawJkNow.startsWith('P') ? 'P' : '');
         const fotoVal = item.Foto_URL || item.Foto_Siswa || '';
         fieldsEl.innerHTML = `
           <div><label>NIS / ID Siswa</label><input type="text" id="edit-sws-nis" value="${escapeAttr(item.NIS)}" required></div>
@@ -3259,7 +3261,13 @@
         const th = a.Tahun_Lulus || a.tahun_lulus || '-';
         const nis = a.NIS || a.nis || '-';
         const nama = a.Nama_Lengkap || a.nama_lengkap || '-';
-        const jk = String(a.Jenis_Kelamin || a.jenis_kelamin || '').trim().toUpperCase();
+        const rawJk = String(a.Jenis_Kelamin || a.jenis_kelamin || '').trim().toUpperCase();
+        const jk = rawJk.startsWith('L') ? 'L' : (rawJk.startsWith('P') ? 'P' : '');
+        const jkBadge = jk === 'L'
+          ? `<span style="background:#dbeafe; color:#1d4ed8; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">L</span>`
+          : (jk === 'P'
+            ? `<span style="background:#fce7f3; color:#be185d; font-weight:800; padding:3px 8px; border-radius:6px; font-size:12px;">P</span>`
+            : `<span style="color:var(--muted);">-</span>`);
         const kls = a.Kelas_Terakhir || a.kelas_terakhir || a.Kelas || '-';
         const fotoUrl = fixDrivePhoto(a.Foto_URL || a.Foto_Siswa || '');
 
