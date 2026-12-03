@@ -2158,7 +2158,45 @@
           <div><label>Kelas</label><select id="edit-jdw-kelas" required>${kelasOpts}</select></div>
           <div><label>Mata Pelajaran</label><select id="edit-jdw-mapel" required>${mapelOpts}</select></div>
         `;
-      }
+      }else if (sheetName === 'Master_Prota') {
+  const item = (PERANGKAT_DATA.prota || []).find(x => Number(x._rowIndex) === Number(rowIndex));
+  if (!item) return;
+  titleEl.innerText = 'Edit Program Tahunan (Prota)';
+
+  let mapelOpts = '';
+  MASTER_DATA.mapel.forEach(m => {
+    const idM = m.ID_Mapel;
+    const nmM = m.Nama_Mapel ? `${m.ID_Mapel} - ${m.Nama_Mapel}` : idM;
+    const sel = String(item.ID_Mapel || '').trim() === String(idM).trim() ? 'selected' : '';
+    mapelOpts += `<option value="${escapeAttr(idM)}" ${sel}>${escapeHtml(nmM)}</option>`;
+  });
+
+  const tgk = String(item.Tingkat || '').trim();
+  const sem = String(item.Semester || '').trim();
+
+  fieldsEl.innerHTML = `
+    <div><label>Tahun Ajaran</label><input type="text" id="edit-prt-ta" value="${escapeAttr(item.Tahun_Ajaran || '2026/2027')}" required></div>
+    <div><label>Mata Pelajaran</label><select id="edit-prt-mapel" required>${mapelOpts}</select></div>
+    <div>
+      <label>Tingkat</label>
+      <select id="edit-prt-tingkat" required>
+        <option value="10" ${tgk === '10' ? 'selected' : ''}>Kelas 10</option>
+        <option value="11" ${tgk === '11' ? 'selected' : ''}>Kelas 11</option>
+        <option value="12" ${tgk === '12' ? 'selected' : ''}>Kelas 12</option>
+      </select>
+    </div>
+    <div>
+      <label>Semester</label>
+      <select id="edit-prt-semester" required>
+        <option value="Ganjil" ${sem === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
+        <option value="Genap" ${sem === 'Genap' ? 'selected' : ''}>Genap</option>
+      </select>
+    </div>
+    <div><label>Alokasi Waktu (JP)</label><input type="number" id="edit-prt-jp" min="1" value="${escapeAttr(item.Alokasi_JP || 0)}" required></div>
+    <div><label>Elemen / Capaian Pembelajaran (CP)</label><input type="text" id="edit-prt-elemen" value="${escapeAttr(item.Elemen_CP || '')}" required></div>
+    <div><label>Tujuan Pembelajaran (TP) / Materi Pokok</label><input type="text" id="edit-prt-tp" value="${escapeAttr(item.Tujuan_Pembelajaran || '')}" required></div>
+  `;
+}
 
       document.getElementById('modal-edit-master').classList.remove('hidden');
     }
@@ -2202,6 +2240,16 @@
           kelas: document.getElementById('edit-jdw-kelas').value,
           idMapel: document.getElementById('edit-jdw-mapel').value
         };
+      } else if (sheetName === 'Master_Prota') {
+        record = {
+          tahunAjaran: document.getElementById('edit-prt-ta').value.trim(),
+          idMapel: document.getElementById('edit-prt-mapel').value,
+          tingkat: document.getElementById('edit-prt-tingkat').value,
+          semester: document.getElementById('edit-prt-semester').value,
+          jp: document.getElementById('edit-prt-jp').value,
+          elemenCp: document.getElementById('edit-prt-elemen').value.trim(),
+          tp: document.getElementById('edit-prt-tp').value.trim()
+        };
       }
 
       const btn = document.getElementById('btn-save-edit');
@@ -2211,7 +2259,11 @@
       try {
         await postToDrive({ action: 'editMasterRow', sheetName, rowIndex, record });
         closeEditModal();
-        await initDatabase(USER_PIN, true);
+        if (['Master_Prota', 'Master_Promes', 'Log_Agenda'].includes(sheetName)) {
+          await loadPerangkatAjar();
+        } else {
+          await initDatabase(USER_PIN, true);
+        }
         alert('Perubahan data berhasil disimpan!');
       } catch (err) {
         alert('Gagal memperbarui data: ' + err.message);
@@ -3274,7 +3326,12 @@
           <td style="text-align:left; white-space:normal;">${escapeHtml(r.Elemen_CP)}</td>
           <td style="text-align:left; white-space:normal;">${escapeHtml(r.Tujuan_Pembelajaran)}</td>
           <td><strong>${Number(r.Alokasi_JP) || 0} JP</strong></td>
-          <td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Master_Prota', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button></td>
+          <td class="no-print">
+            <div class="action-btns">
+              <button class="btn-edit" title="Edit Prota" onclick="openEditModal('Master_Prota', ${Number(r._rowIndex)})"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn-del" title="Hapus Prota" onclick="hapusPerangkat('Master_Prota', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
         </tr>`;
       }).join('') + `<tr style="background:#f1f5f9;"><td colspan="5" style="text-align:right; font-weight:800;">Total Alokasi Waktu:</td><td><strong>${totalJp} JP</strong></td><td class="no-print"></td></tr>`;
     }
