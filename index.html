@@ -2196,6 +2196,63 @@
     <div><label>Elemen / Capaian Pembelajaran (CP)</label><input type="text" id="edit-prt-elemen" value="${escapeAttr(item.Elemen_CP || '')}" required></div>
     <div><label>Tujuan Pembelajaran (TP) / Materi Pokok</label><input type="text" id="edit-prt-tp" value="${escapeAttr(item.Tujuan_Pembelajaran || '')}" required></div>
   `;
+}} else if (sheetName === 'Master_Promes') {
+  const item = (PERANGKAT_DATA.promes || []).find(x => Number(x._rowIndex) === Number(rowIndex));
+  if (!item) return;
+  titleEl.innerText = 'Edit Program Semester (Promes)';
+
+  let mapelOpts = '';
+  MASTER_DATA.mapel.forEach(m => {
+    const idM = m.ID_Mapel;
+    const nmM = m.Nama_Mapel ? `${m.ID_Mapel} - ${m.Nama_Mapel}` : idM;
+    const sel = String(item.ID_Mapel || '').trim() === String(idM).trim() ? 'selected' : '';
+    mapelOpts += `<option value="${escapeAttr(idM)}" ${sel}>${escapeHtml(nmM)}</option>`;
+  });
+
+  const tgk = String(item.Tingkat || '').trim();
+  const sem = String(item.Semester || '').trim();
+  const bulanList = sem === 'Genap' ? ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'] : ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const aktifWeeks = String(item.Bulan_Minggu || '').split(',').map(x => x.trim());
+
+  let weekChecksHtml = '';
+  bulanList.forEach(bln => {
+    for (let m = 1; m <= 4; m++) {
+      const code = `${bln}-${m}`;
+      const checked = aktifWeeks.includes(code) ? 'checked' : '';
+      weekChecksHtml += `
+        <label style="display:inline-flex; align-items:center; gap:4px; background:#f1f5f9; padding:4px 7px; border-radius:6px; font-size:11px; text-transform:none; cursor:pointer;">
+          <input type="checkbox" class="edit-prm-week" value="${escapeAttr(code)}" ${checked} style="width:14px; height:14px;"> ${escapeHtml(code)}
+        </label>`;
+    }
+  });
+
+  fieldsEl.innerHTML = `
+    <div><label>Tahun Ajaran</label><input type="text" id="edit-prm-ta" value="${escapeAttr(item.Tahun_Ajaran || '2026/2027')}" required></div>
+    <div><label>Mata Pelajaran</label><select id="edit-prm-mapel" required>${mapelOpts}</select></div>
+    <div>
+      <label>Tingkat</label>
+      <select id="edit-prm-tingkat" required>
+        <option value="10" ${tgk === '10' ? 'selected' : ''}>Kelas 10</option>
+        <option value="11" ${tgk === '11' ? 'selected' : ''}>Kelas 11</option>
+        <option value="12" ${tgk === '12' ? 'selected' : ''}>Kelas 12</option>
+      </select>
+    </div>
+    <div>
+      <label>Semester</label>
+      <select id="edit-prm-semester" required>
+        <option value="Ganjil" ${sem === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
+        <option value="Genap" ${sem === 'Genap' ? 'selected' : ''}>Genap</option>
+      </select>
+    </div>
+    <div><label>Alokasi Waktu (JP)</label><input type="number" id="edit-prm-jp" min="1" value="${escapeAttr(item.Alokasi_JP || 0)}" required></div>
+    <div><label>Tujuan Pembelajaran (TP) / Sub Materi</label><input type="text" id="edit-prm-tp" value="${escapeAttr(item.Tujuan_Pembelajaran || '')}" required></div>
+    <div>
+      <label>Minggu Pelaksanaan</label>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:130px; overflow-y:auto; padding:8px; border:1px solid var(--border); border-radius:10px; background:#f8fafc;">
+        ${weekChecksHtml}
+      </div>
+    </div>
+  `;
 }
 
       document.getElementById('modal-edit-master').classList.remove('hidden');
@@ -2249,6 +2306,17 @@
           jp: document.getElementById('edit-prt-jp').value,
           elemenCp: document.getElementById('edit-prt-elemen').value.trim(),
           tp: document.getElementById('edit-prt-tp').value.trim()
+        };
+      } else if (sheetName === 'Master_Promes') {
+        const weeks = Array.from(document.querySelectorAll('.edit-prm-week:checked')).map(c => c.value);
+        record = {
+          tahunAjaran: document.getElementById('edit-prm-ta').value.trim(),
+          idMapel: document.getElementById('edit-prm-mapel').value,
+          tingkat: document.getElementById('edit-prm-tingkat').value,
+          semester: document.getElementById('edit-prm-semester').value,
+          jp: document.getElementById('edit-prm-jp').value,
+          tp: document.getElementById('edit-prm-tp').value.trim(),
+          bulanMinggu: weeks.join(',')
         };
       }
 
@@ -3371,7 +3439,12 @@
               html += `<td style="${isChecked ? 'background:#2563eb; color:white; font-weight:800;' : ''}">${isChecked ? '✓' : ''}</td>`;
             }
           });
-          html += `<td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Master_Promes', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+          html += `<td class="no-print">
+                    <div class="action-btns">
+                      <button class="btn-edit" title="Edit Promes" onclick="openEditModal('Master_Promes', ${Number(r._rowIndex)})"><i class="fa-solid fa-pen"></i></button>
+                      <button class="btn-del" title="Hapus Promes" onclick="hapusPerangkat('Master_Promes', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                  </td>`;
         });
       }
       html += `</tbody></table>`;
