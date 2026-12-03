@@ -1695,23 +1695,12 @@
       statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan Google Drive...';
 
       try {
-        const url = `${API_URL}?action=getInitialData&pin=${encodeURIComponent(pinToTest)}&_t=${Date.now()}`;
-        const res = await fetch(url, {
+        const res = await fetch(`${API_URL}?action=getInitialData&pin=${encodeURIComponent(pinToTest)}`, {
           method: 'GET',
           redirect: 'follow'
         });
-
-        const rawText = await res.text();
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}: ${rawText.substring(0, 120)}`);
-        }
-
-        let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
-          throw new Error('Respons server bukan JSON (cek izin akses Web App / deployment): ' + rawText.substring(0, 120));
-        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
 
         if (data.status === 'unauthorized') {
           localStorage.removeItem(STORAGE_KEY_PIN);
@@ -1752,7 +1741,7 @@
           localStorage.removeItem(STORAGE_KEY_PIN);
           USER_PIN = '';
         }
-        errBox.innerText = 'Gagal masuk: ' + (err.message || 'Periksa koneksi internet, URL Web App, atau izin deployment.');
+        errBox.innerText = 'Gagal terhubung ke server Google Drive (' + (err.message || 'cek koneksi & deployment Web App') + ').';
         errBox.style.display = 'block';
         statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#f87171;"></i> Gagal koneksi Google Drive';
       } finally {
@@ -2211,7 +2200,7 @@
     <div><label>Elemen / Capaian Pembelajaran (CP)</label><input type="text" id="edit-prt-elemen" value="${escapeAttr(item.Elemen_CP || '')}" required></div>
     <div><label>Tujuan Pembelajaran (TP) / Materi Pokok</label><input type="text" id="edit-prt-tp" value="${escapeAttr(item.Tujuan_Pembelajaran || '')}" required></div>
   `;
-}} else if (sheetName === 'Master_Promes') {
+      } else if (sheetName === 'Master_Promes') {
   const item = (PERANGKAT_DATA.promes || []).find(x => Number(x._rowIndex) === Number(rowIndex));
   if (!item) return;
   titleEl.innerText = 'Edit Program Semester (Promes)';
