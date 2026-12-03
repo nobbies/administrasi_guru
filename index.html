@@ -28,7 +28,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
 
-    /* Layar Login Terkunci */
     .login-overlay {
       position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -58,7 +57,6 @@
       padding: 10px; border-radius: 10px; margin-bottom: 14px; display: none;
     }
 
-    /* Modal Edit Data Master */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
       backdrop-filter: blur(3px); z-index: 9000; display: flex;
@@ -136,7 +134,6 @@
     }
     .section-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Sub-tabs Data Master */
     .master-tabs {
       display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
       border-bottom: 1px solid var(--border); padding-bottom: 12px;
@@ -163,7 +160,6 @@
     }
     .btn-del:hover { background: #dc2626; color: white; }
 
-    /* Box Export / Import Excel Siswa */
     .excel-import-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px; margin-top: 8px;
@@ -196,7 +192,6 @@
     select:focus, input:focus, textarea:focus { border-color: var(--primary); background: white; }
     input[disabled] { background: #e2e8f0; color: #475569; cursor: not-allowed; font-weight: 600; }
 
-    /* Pengaturan Bobot Nilai */
     .bobot-box {
       background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
       padding: 12px 14px; margin-bottom: 14px;
@@ -211,7 +206,6 @@
     .bobot-ok { background: #dcfce7; color: #15803d; }
     .bobot-warn { background: #fee2e2; color: #dc2626; }
 
-    /* Tabel Matriks Rekap Presensi Semester & Jurnal */
     .matrix-table {
       width: 100%;
       border-collapse: collapse;
@@ -271,7 +265,6 @@
       font-size: 11px;
     }
 
-    /* Tabel Leger Laporan Nilai */
     .leger-table {
       width: 100%;
       border-collapse: collapse;
@@ -323,7 +316,6 @@
       body { background: white !important; padding-bottom: 0 !important; }
     }
 
-    /* Presensi Student Cards */
     .student-grid {
       display: flex;
       flex-direction: column;
@@ -529,7 +521,7 @@
         <i class="fa-solid fa-gear" style="width:18px; color:#f43f5e;"></i> Pengaturan & Reset Data
       </button>
     </nav>
-    
+
     <div style="margin-top: auto; padding: 16px 12px 24px; border-top: 1px solid var(--navy-light);">
       <button class="nav-btn" style="color:#f87171; width:100%;" onclick="logoutApp()">
         <i class="fa-solid fa-right-from-bracket" style="width:18px;"></i> Keluar / Kunci Aplikasi
@@ -551,7 +543,6 @@
         </div>
       </div>
 
-      <!-- Persentase Kehadiran per Kelas -->
       <div class="card">
         <div class="section-title"><i class="fa-solid fa-chart-pie" style="color:var(--hadir);"></i> Persentase Kehadiran per Kelas</div>
         <div id="dashboard-kehadiran-container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
@@ -559,7 +550,6 @@
         </div>
       </div>
 
-      <!-- Daftar Siswa Jarang Masuk -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div class="section-title" style="margin-bottom:0;">
@@ -596,7 +586,6 @@
         </div>
       </div>
 
-      <!-- Jadwal Mengajar Hari Ini -->
       <div class="card">
         <div class="section-title"><i class="fa-solid fa-calendar-day" style="color:var(--primary);"></i> Jadwal Mengajar Hari Ini (<span id="hari-ini-label"></span>)</div>
         <div class="table-wrap">
@@ -712,7 +701,6 @@
           </button>
         </div>
 
-        <!-- SUB-PANE 1: PROTA -->
         <div id="pp-pane-prota">
           <form onsubmit="submitProta(event)" class="no-print" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
             <div class="form-grid">
@@ -765,7 +753,6 @@
           </div>
         </div>
 
-        <!-- SUB-PANE 2: PROMES -->
         <div id="pp-pane-promes" class="hidden">
           <form onsubmit="submitPromes(event)" class="no-print" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
             <div class="form-grid">
@@ -870,7 +857,7 @@
       </div>
     </section>
 
-    <!-- MODUL DATA MASTER (KELAS, MAPEL, SISWA, JADWAL, ALUMNI) -->
+    <!-- MODUL DATA MASTER -->
     <section id="mod-master" class="module-pane hidden">
       <div class="card">
         <div class="section-title"><i class="fa-solid fa-database" style="color:#0d9488;"></i> Kelola Data Master (Sinkron Otomatis ke Google Sheets)</div>
@@ -893,7 +880,6 @@
           </button>
         </div>
 
-        <!-- TAB 1: MASTER KELAS -->
         <div id="mtab-pane-kelas" class="master-subpane">
           <form onsubmit="simpanMasterKelas(event)" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
             <div class="form-grid">
@@ -930,7 +916,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: MASTER MATA PELAJARAN -->
         <div id="mtab-pane-mapel" class="master-subpane hidden">
           <form onsubmit="simpanMasterMapel(event)" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
             <div class="form-grid">
@@ -966,7 +951,6 @@
           </div>
         </div>
 
-        <!-- TAB 3: MASTER DATA SISWA -->
         <div id="mtab-pane-siswa" class="master-subpane hidden">
           <div style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
             <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
@@ -981,7 +965,6 @@
               </button>
             </div>
 
-            <!-- Form Input Siswa Satuan -->
             <form id="form-siswa-satuan" onsubmit="simpanMasterSiswaSatuan(event)">
               <div class="form-grid">
                 <div><label>NIS / ID Siswa</label><input type="text" id="mst-sws-nis" placeholder="Contoh: 24001" required></div>
@@ -1000,7 +983,6 @@
               <button type="submit" id="btn-mst-siswa-1" class="btn btn-success"><i class="fa-solid fa-user-plus"></i> Simpan Siswa</button>
             </form>
 
-            <!-- Panel Export / Import Template Excel -->
             <div id="form-siswa-excel" class="hidden">
               <div class="excel-import-grid">
                 <div class="step-box">
@@ -1033,7 +1015,6 @@
               </div>
             </div>
 
-            <!-- Panel Upload Massal Foto Siswa -->
             <div id="form-siswa-foto" class="hidden">
               <div class="step-box">
                 <div>
@@ -1081,7 +1062,6 @@
           </div>
         </div>
 
-        <!-- TAB 4: MASTER JADWAL MENGAJAR -->
         <div id="mtab-pane-jadwal" class="master-subpane hidden">
           <form onsubmit="simpanMasterJadwal(event)" style="background:#f8fafc; padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
             <div class="form-grid">
@@ -1112,7 +1092,6 @@
           </div>
         </div>
 
-        <!-- TAB 5: DATA ALUMNI -->
         <div id="mtab-pane-alumni" class="master-subpane hidden">
           <div class="form-grid" style="margin-bottom:12px;">
             <div>
@@ -1147,22 +1126,18 @@
       </div>
     </section>
 
-    <!-- MODUL 5: LAPORAN PRESENSI SEMESTER (16 PERTEMUAN) -->
+    <!-- MODUL 5: LAPORAN PRESENSI SEMESTER -->
     <section id="mod-rekap" class="module-pane hidden">
       <div class="card no-print">
         <div class="section-title"><i class="fa-solid fa-table-cells" style="color:#4c1d95;"></i> Laporan Presensi Semester (16 Pertemuan)</div>
         <div class="form-grid">
           <div>
             <label>Pilih Kelas (Wajib)</label>
-            <select id="rek-kelas">
-              <option value="" selected disabled>Pilih...</option>
-            </select>
+            <select id="rek-kelas"><option value="" selected disabled>Pilih...</option></select>
           </div>
           <div>
             <label>Pilih Mata Pelajaran (Wajib)</label>
-            <select id="rek-mapel">
-              <option value="" selected disabled>Pilih...</option>
-            </select>
+            <select id="rek-mapel"><option value="" selected disabled>Pilih...</option></select>
           </div>
           <div>
             <label>Semester</label>
@@ -1183,7 +1158,6 @@
           <h3 style="font-size:15px; color:#0f172a; margin-bottom:2px;">DAFTAR HADIR SISWA — SEMESTER <span id="lbl-rek-sem"></span></h3>
           <p style="font-size:12px; color:#475569;">Kelas: <strong id="lbl-rek-kls"></strong> | Mata Pelajaran: <strong id="lbl-rek-mpl"></strong></p>
         </div>
-
         <div class="table-wrap" id="rekap-matrix-container">
           <p style="text-align:center; color:var(--muted); padding:24px 0;">Pilih Kelas, Mata Pelajaran, dan Semester lalu klik <strong>Tampilkan Rekap</strong>.</p>
         </div>
@@ -1195,22 +1169,9 @@
       <div class="card no-print">
         <div class="section-title"><i class="fa-solid fa-file-contract" style="color:#ea580c;"></i> Laporan Jurnal Mengajar (KBM)</div>
         <div class="form-grid">
-          <div>
-            <label>Filter Kelas</label>
-            <select id="lapjrn-kelas">
-              <option value="">Semua Kelas</option>
-            </select>
-          </div>
-          <div>
-            <label>Filter Mata Pelajaran</label>
-            <select id="lapjrn-mapel">
-              <option value="">Semua Mapel</option>
-            </select>
-          </div>
-          <div>
-            <label>Filter Bulan</label>
-            <input type="month" id="lapjrn-bulan">
-          </div>
+          <div><label>Filter Kelas</label><select id="lapjrn-kelas"><option value="">Semua Kelas</option></select></div>
+          <div><label>Filter Mata Pelajaran</label><select id="lapjrn-mapel"><option value="">Semua Mapel</option></select></div>
+          <div><label>Filter Bulan</label><input type="month" id="lapjrn-bulan"></div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn" style="background:#ea580c;" onclick="loadLaporanJurnal()"><i class="fa-solid fa-magnifying-glass"></i> Tampilkan Jurnal</button>
@@ -1223,7 +1184,6 @@
           <h3 style="font-size:15px; color:#0f172a; margin-bottom:2px;">LAPORAN JURNAL KEGIATAN BELAJAR MENGAJAR (KBM)</h3>
           <p style="font-size:12px; color:#475569;">Filter: <strong id="lbl-lapjrn-info"></strong></p>
         </div>
-
         <div class="table-wrap">
           <table class="matrix-table" style="font-size:12px;">
             <thead>
@@ -1251,25 +1211,11 @@
       <div class="card no-print">
         <div class="section-title"><i class="fa-solid fa-table-list" style="color:#7e22ce;"></i> Laporan Nilai Peserta Didik (Leger)</div>
         <div class="form-grid">
-          <div>
-            <label>Pilih Kelas (Wajib)</label>
-            <select id="lapnil-kelas">
-              <option value="" selected disabled>Pilih...</option>
-            </select>
-          </div>
-          <div>
-            <label>Pilih Mata Pelajaran (Wajib)</label>
-            <select id="lapnil-mapel">
-              <option value="" selected disabled>Pilih...</option>
-            </select>
-          </div>
-          <div>
-            <label>KKTP / KKM (Batas Tuntas)</label>
-            <input type="number" id="lapnil-kkm" value="75" min="0" max="100">
-          </div>
+          <div><label>Pilih Kelas (Wajib)</label><select id="lapnil-kelas"><option value="" selected disabled>Pilih...</option></select></div>
+          <div><label>Pilih Mata Pelajaran (Wajib)</label><select id="lapnil-mapel"><option value="" selected disabled>Pilih...</option></select></div>
+          <div><label>KKTP / KKM (Batas Tuntas)</label><input type="number" id="lapnil-kkm" value="75" min="0" max="100"></div>
         </div>
 
-        <!-- Pengaturan Bobot Nilai NR -->
         <div class="bobot-box">
           <div class="bobot-header">
             <span style="font-size:12px; font-weight:700; color:var(--navy);">
@@ -1278,18 +1224,9 @@
             <span id="badge-total-bobot" class="bobot-badge bobot-ok">Total Bobot: 100%</span>
           </div>
           <div class="form-grid" style="margin-bottom:0;">
-            <div>
-              <label>Bobot RPH (%)</label>
-              <input type="number" id="bobot-rph" value="50" min="0" max="100" oninput="updateBobotBadge()">
-            </div>
-            <div>
-              <label>Bobot UTS (%)</label>
-              <input type="number" id="bobot-uts" value="25" min="0" max="100" oninput="updateBobotBadge()">
-            </div>
-            <div>
-              <label>Bobot UAS (%)</label>
-              <input type="number" id="bobot-uas" value="25" min="0" max="100" oninput="updateBobotBadge()">
-            </div>
+            <div><label>Bobot RPH (%)</label><input type="number" id="bobot-rph" value="50" min="0" max="100" oninput="updateBobotBadge()"></div>
+            <div><label>Bobot UTS (%)</label><input type="number" id="bobot-uts" value="25" min="0" max="100" oninput="updateBobotBadge()"></div>
+            <div><label>Bobot UAS (%)</label><input type="number" id="bobot-uas" value="25" min="0" max="100" oninput="updateBobotBadge()"></div>
           </div>
         </div>
 
@@ -1310,14 +1247,13 @@
             Bobot NR: <strong id="lbl-lapnil-bobot"></strong>
           </p>
         </div>
-
         <div class="table-wrap" id="leger-nilai-container">
           <p style="text-align:center; color:var(--muted); padding:24px 0;">Pilih Kelas dan Mata Pelajaran lalu klik <strong>Tampilkan Leger Nilai</strong>.</p>
         </div>
       </div>
     </section>
 
-    <!-- MODUL 8: PENGATURAN & WIPE DATA TAHUN AJARAN BARU -->
+    <!-- MODUL 8: PENGATURAN & RESET DATA -->
     <section id="mod-pengaturan" class="module-pane hidden">
       <div class="card">
         <div class="section-title">
@@ -1327,7 +1263,6 @@
           Gunakan fitur ini saat pergantian semester atau tahun ajaran baru agar riwayat lama tidak menumpuk dan aplikasi tetap ringan. <strong>Header kolom tidak akan terhapus.</strong>
         </p>
 
-        <!-- Pilihan Kategori Data yang Akan Dihapus -->
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px;">
           <div style="font-size:12px; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:10px;">
             1. Pilih Data yang Ingin Dikosongkan:
@@ -1363,7 +1298,7 @@
             <input type="checkbox" class="wipe-chk" value="Master_Kelas" style="width:18px; height:18px; margin-top:2px;">
             <div>
               <strong>Master Data Kelas (<code>Master_Kelas</code>)</strong>
-              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh daftar rombel/kelas (gunakan hanya jika susunan kelas berubah total).</div>
+              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh daftar rombel/kelas.</div>
             </div>
           </label>
 
@@ -1374,12 +1309,12 @@
               <div style="font-size:11px; color:var(--muted);">Menghapus seluruh daftar mata pelajaran yang diampu.</div>
             </div>
           </label>
-          
+
           <label style="display:flex; align-items:flex-start; gap:10px; text-transform:none; font-weight:600; color:#dc2626; margin-bottom:10px; cursor:pointer;">
             <input type="checkbox" class="wipe-chk" value="Master_Jadwal" style="width:18px; height:18px; margin-top:2px;">
             <div>
               <strong>Master Jadwal Mengajar (<code>Master_Jadwal</code>)</strong>
-              <div style="font-size:11px; color:var(--muted);">Centang jika jadwal mengajar Anda berubah total di tahun ajaran baru.</div>
+              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh jadwal mengajar.</div>
             </div>
           </label>
 
@@ -1387,41 +1322,33 @@
             <input type="checkbox" class="wipe-chk" value="Master_Siswa" style="width:18px; height:18px; margin-top:2px;">
             <div>
               <strong>Master Data Siswa (<code>Master_Siswa</code>)</strong>
-              <div style="font-size:11px; color:var(--muted);">Hati-hati: Menghapus seluruh daftar siswa (gunakan hanya jika ingin import ulang daftar siswa baru).</div>
+              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh daftar siswa.</div>
             </div>
           </label>
-          
+
           <label style="display:flex; align-items:flex-start; gap:10px; text-transform:none; font-weight:600; color:#dc2626; margin-top:10px; cursor:pointer;">
             <input type="checkbox" class="wipe-chk" value="Master_Alumni" style="width:18px; height:18px; margin-top:2px;">
             <div>
               <strong>Master Data Alumni (<code>Master_Alumni</code>)</strong>
-              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh arsip data siswa yang sudah lulus.</div>
+              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh arsip data alumni.</div>
             </div>
           </label>
         </div>
-              
-        <!-- Opsi Backup Otomatis -->
+
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:14px; margin-bottom:16px;">
           <label style="display:flex; align-items:center; gap:10px; text-transform:none; font-weight:700; color:#1d4ed8; margin-bottom:0; cursor:pointer;">
             <input type="checkbox" id="wipe-auto-backup" checked style="width:18px; height:18px;">
-            <span>Buat Salinan Backup Otomatis di Google Drive sebelum data dihapus (Sangat Disarankan)</span>
+            <span>Buat Salinan Backup Otomatis di Google Drive sebelum data dihapus</span>
           </label>
         </div>
 
-        <!-- Verifikasi Keamanan -->
         <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; padding:16px;">
           <div style="font-size:12px; font-weight:800; color:#be123c; text-transform:uppercase; margin-bottom:10px;">
             2. Konfirmasi Keamanan:
           </div>
           <div class="form-grid">
-            <div>
-              <label>Masukkan PIN Guru Anda</label>
-              <input type="password" id="wipe-confirm-pin" placeholder="Masukkan PIN...">
-            </div>
-            <div>
-              <label>Ketik kata HAPUS (Huruf Kapital)</label>
-              <input type="text" id="wipe-confirm-text" placeholder="Ketik HAPUS" oninput="validateWipeButton()">
-            </div>
+            <div><label>Masukkan PIN Guru Anda</label><input type="password" id="wipe-confirm-pin" placeholder="Masukkan PIN..."></div>
+            <div><label>Ketik kata HAPUS (Huruf Kapital)</label><input type="text" id="wipe-confirm-text" placeholder="Ketik HAPUS" oninput="validateWipeButton()"></div>
           </div>
           <button type="button" id="btn-execute-wipe" class="btn" style="background:#e11d48; width:100%; margin-top:6px;" onclick="executeWipeData()" disabled>
             <i class="fa-solid fa-triangle-exclamation"></i> BERSIHKAN DATA SEKARANG
@@ -1430,7 +1357,6 @@
         </div>
       </div>
 
-      <!-- PANEL PULIHKAN (RESTORE) BACKUP -->
       <div class="card" style="border-left: 4px solid #0284c7;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div class="section-title" style="margin-bottom:0;">
@@ -1440,10 +1366,6 @@
             <i class="fa-solid fa-rotate"></i> Muat Daftar Backup
           </button>
         </div>
-
-        <p style="font-size:13px; color:var(--muted); line-height:1.55; margin-bottom:14px;">
-          Pilih arsip backup Spreadsheet dari Google Drive untuk mengembalikan data tabel yang dipilih ke database aktif.
-        </p>
 
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px;">
           <div style="margin-bottom:14px;">
@@ -1462,30 +1384,14 @@
             2. Pilih Tabel yang Akan Dipulihkan:
           </div>
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-bottom:12px;">
-            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="restore-chk" value="Log_Presensi" checked style="width:17px; height:17px;"> Log Presensi
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="restore-chk" value="Log_Jurnal" checked style="width:17px; height:17px;"> Log Jurnal KBM
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="restore-chk" value="Log_Nilai" checked style="width:17px; height:17px;"> Log Nilai Siswa
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="restore-chk" value="Master_Jadwal" checked style="width:17px; height:17px;"> Master Jadwal
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="restore-chk" value="Master_Siswa" checked style="width:17px; height:17px;"> Master Siswa
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="restore-chk" value="Master_Kelas" checked style="width:17px; height:17px;"> Master Kelas
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="restore-chk" value="Master_Mapel" checked style="width:17px; height:17px;"> Master Mapel
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="restore-chk" value="Master_Alumni" checked style="width:17px; height:17px;"> Master Alumni
-            </label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Log_Presensi" checked style="width:17px; height:17px;"> Log Presensi</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Log_Jurnal" checked style="width:17px; height:17px;"> Log Jurnal KBM</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Log_Nilai" checked style="width:17px; height:17px;"> Log Nilai Siswa</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Jadwal" checked style="width:17px; height:17px;"> Master Jadwal</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Siswa" checked style="width:17px; height:17px;"> Master Siswa</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Kelas" checked style="width:17px; height:17px;"> Master Kelas</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Mapel" checked style="width:17px; height:17px;"> Master Mapel</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Alumni" checked style="width:17px; height:17px;"> Master Alumni</label>
           </div>
 
           <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:700; color:#0369a1; margin-bottom:0; cursor:pointer;">
@@ -1500,15 +1406,10 @@
         <div id="restore-result-box" style="margin-top:12px; font-size:13px; display:none;"></div>
       </div>
 
-      <!-- PANEL KENAIKAN KELAS & KELULUSAN MASSAL -->
       <div class="card" style="border-left: 4px solid #10b981;">
         <div class="section-title">
           <i class="fa-solid fa-graduation-cap" style="color:#10b981;"></i> Kenaikan Kelas & Kelulusan Massal
         </div>
-        <p style="font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:14px;">
-          Pindahkan seluruh siswa dalam satu rombel ke kelas baru atau luluskan kelas 12 sekaligus tanpa mengubah <strong>NIS</strong> dan <strong>Foto Siswa</strong>. <em>Saran: Proses mulai dari kelas tertinggi (12 → Lulus, lalu 11 → 12, lalu 10 → 11) agar tidak tercampur.</em>
-        </p>
-
         <div class="form-grid">
           <div>
             <label>Aksi Kenaikan Kelas</label>
@@ -1517,15 +1418,10 @@
               <option value="luluskanKelas">Luluskan Siswa (Pindahkan ke Data Alumni)</option>
             </select>
           </div>
-          <div>
-            <label>Dari Kelas Asal</label>
-            <select id="promo-kelas-asal"></select>
-          </div>
+          <div><label>Dari Kelas Asal</label><select id="promo-kelas-asal"></select></div>
           <div id="wrap-promo-tujuan">
             <label>Ke Kelas Tujuan</label>
-            <select id="promo-kelas-tujuan" onchange="toggleCustomPromoTujuan()">
-              <option value="" selected disabled>Pilih Kelas...</option>
-            </select>
+            <select id="promo-kelas-tujuan" onchange="toggleCustomPromoTujuan()"><option value="" selected disabled>Pilih Kelas...</option></select>
             <input type="text" id="promo-kelas-tujuan-baru" class="hidden" placeholder="Ketik nama kelas baru (misal: 12 TKJ 1)" style="margin-top:8px;">
           </div>
           <div id="wrap-promo-tahun" class="hidden">
@@ -1538,7 +1434,7 @@
           <input type="checkbox" id="promo-pindah-wali" checked style="width:17px; height:17px;">
           <span>Ikut pindahkan Wali Kelas ke kelas tujuan (kosongkan wali di kelas asal)</span>
         </label>
-        
+
         <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:700; color:#047857; margin-bottom:14px; cursor:pointer;">
           <input type="checkbox" id="promo-auto-backup" checked style="width:17px; height:17px;">
           <span>Buat backup otomatis di Google Drive sebelum memproses kenaikan kelas</span>
@@ -1566,15 +1462,15 @@
       presensiStats: { persenGlobal: 0, perKelas: {}, siswaStats: [] }
     };
 
-    let CURRENT_EDIT_STATE = {
-      sheetName: '',
-      rowIndex: null
-    };
-
+    let CURRENT_EDIT_STATE = { sheetName: '', rowIndex: null };
     let PARSED_EXCEL_SISWA = [];
     let SELECTED_FOTO_FILES = [];
     let BACKUP_FILES_CACHE = [];
     let PERANGKAT_DATA = { prota: [], promes: [], agenda: [] };
+
+    const FALLBACK_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="200" viewBox="0 0 150 200"><rect width="150" height="200" fill="#e2e8f0"/><circle cx="75" cy="72" r="28" fill="#94a3b8"/><path d="M25 170c0-28 22-48 50-48s50 20 50 48" fill="#94a3b8"/></svg>`
+    );
 
     const now = new Date();
     const todayISO = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
@@ -1586,13 +1482,18 @@
     document.getElementById('lapjrn-bulan').value = todayISO.substring(0, 7);
     document.getElementById('hari-ini-label').innerText = namaHari;
 
-    function escapeAttr(val) {
+    function escapeHtml(val) {
       if (val === undefined || val === null) return '';
       return String(val)
         .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(val) {
+      return escapeHtml(val);
     }
 
     function togglePassVisibility() {
@@ -1615,23 +1516,21 @@
     function switchModule(modName) {
       document.querySelectorAll('.module-pane').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById('mod-' + modName).classList.remove('hidden');
-      document.getElementById('nav-' + modName).classList.add('active');
+      const targetMod = document.getElementById('mod-' + modName);
+      const targetNav = document.getElementById('nav-' + modName);
+      if (targetMod) targetMod.classList.remove('hidden');
+      if (targetNav) targetNav.classList.add('active');
       if (document.getElementById('drawer-panel').classList.contains('active')) toggleDrawer();
     }
 
     function switchMasterTab(tabName) {
       document.querySelectorAll('.master-subpane').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.master-tab-btn').forEach(el => el.classList.remove('active'));
-
       const pane = document.getElementById('mtab-pane-' + tabName);
       const btn = document.getElementById('mtab-btn-' + tabName);
       if (pane) pane.classList.remove('hidden');
       if (btn) btn.classList.add('active');
-
-      if (tabName === 'alumni') {
-        renderAlumniTable();
-      }
+      if (tabName === 'alumni') renderAlumniTable();
     }
 
     function toggleModeSiswa(mode) {
@@ -1691,8 +1590,7 @@
           <strong>${files.length} file foto</strong> dipilih &bull;
           <span style="color:#15803d; font-weight:700;">${cocokCount} cocok dengan NIS di database</span>
           ${files.length - cocokCount > 0 ? `<br><span style="color:#d97706;">(${files.length - cocokCount} file tidak cocok dengan NIS siswa manapun, tetap akan diunggah ke folder Drive)</span>` : ''}
-        </div>
-      `;
+        </div>`;
       btnUpload.disabled = false;
     }
 
@@ -1751,10 +1649,7 @@
             });
           }
 
-          await postToDrive({
-            action: 'uploadBulkFotoSiswa',
-            photos: photosPayload
-          });
+          await postToDrive({ action: 'uploadBulkFotoSiswa', photos: photosPayload });
         }
 
         SELECTED_FOTO_FILES = [];
@@ -1836,13 +1731,13 @@
           populateAllDropdowns();
           renderMasterTables();
           renderJadwalHariIni();
-          loadPerangkatAjar();
+          await loadPerangkatAjar();
         } else {
           throw new Error(data.message || 'Respons API tidak valid');
         }
       } catch (err) {
         console.error(err);
-        errBox.innerText = 'Gagal terhubung ke server Google Drive. Periksa koneksi internet Anda.';
+        errBox.innerText = 'Gagal terhubung ke server Google Drive. Periksa koneksi internet dan URL Web App.';
         errBox.style.display = 'block';
         statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#f87171;"></i> Gagal koneksi Google Drive';
       } finally {
@@ -1862,17 +1757,18 @@
         el.innerHTML = `<option value="" selected disabled>Pilih Kelas...</option>`;
         MASTER_DATA.kelas.forEach(k => {
           const nama = k.Nama_Kelas || k.ID_Kelas;
-          if (nama) el.innerHTML += `<option value="${escapeAttr(nama)}">${escapeAttr(nama)}</option>`;
+          if (nama) el.innerHTML += `<option value="${escapeAttr(nama)}">${escapeHtml(nama)}</option>`;
         });
-        if (prev && prev !== '__NEW__') el.value = prev;
-      });
 
-      const selPromoTujuan = document.getElementById('promo-kelas-tujuan');
-      if (selPromoTujuan) {
-        const prevTujuan = selPromoTujuan.value;
-        selPromoTujuan.innerHTML += `<option value="__NEW__" style="font-weight:bold; color:#047857;">+ Ketik Nama Kelas Tujuan Baru...</option>`;
-        if (prevTujuan === '__NEW__') selPromoTujuan.value = '__NEW__';
-      }
+        if (id === 'promo-kelas-tujuan') {
+          el.innerHTML += `<option value="__NEW__" style="font-weight:bold; color:#047857;">+ Ketik Nama Kelas Tujuan Baru...</option>`;
+        }
+
+        if (prev) {
+          const exists = Array.from(el.options).some(opt => opt.value === prev);
+          if (exists) el.value = prev;
+        }
+      });
 
       kelasAllIds.forEach(id => {
         const el = document.getElementById(id);
@@ -1881,9 +1777,12 @@
         el.innerHTML = `<option value="">Semua Kelas</option>`;
         MASTER_DATA.kelas.forEach(k => {
           const nama = k.Nama_Kelas || k.ID_Kelas;
-          if (nama) el.innerHTML += `<option value="${escapeAttr(nama)}">${escapeAttr(nama)}</option>`;
+          if (nama) el.innerHTML += `<option value="${escapeAttr(nama)}">${escapeHtml(nama)}</option>`;
         });
-        if (prev) el.value = prev;
+        if (prev) {
+          const exists = Array.from(el.options).some(opt => opt.value === prev);
+          if (exists) el.value = prev;
+        }
       });
 
       const mapelRequiredIds = ['pres-mapel', 'jrn-mapel', 'nil-mapel', 'rek-mapel', 'lapnil-mapel', 'mst-jdw-mapel', 'prt-mapel', 'prm-mapel', 'agd-mapel'];
@@ -1897,9 +1796,12 @@
         MASTER_DATA.mapel.forEach(m => {
           const idM = m.ID_Mapel;
           const nmM = m.Nama_Mapel ? `${m.ID_Mapel} - ${m.Nama_Mapel}` : idM;
-          if (idM) el.innerHTML += `<option value="${escapeAttr(idM)}">${escapeAttr(nmM)}</option>`;
+          if (idM) el.innerHTML += `<option value="${escapeAttr(idM)}">${escapeHtml(nmM)}</option>`;
         });
-        if (prev) el.value = prev;
+        if (prev) {
+          const exists = Array.from(el.options).some(opt => opt.value === prev);
+          if (exists) el.value = prev;
+        }
       });
 
       mapelAllIds.forEach(id => {
@@ -1910,15 +1812,14 @@
         MASTER_DATA.mapel.forEach(m => {
           const idM = m.ID_Mapel;
           const nmM = m.Nama_Mapel ? `${m.ID_Mapel} - ${m.Nama_Mapel}` : idM;
-          if (idM) el.innerHTML += `<option value="${escapeAttr(idM)}">${escapeAttr(nmM)}</option>`;
+          if (idM) el.innerHTML += `<option value="${escapeAttr(idM)}">${escapeHtml(nmM)}</option>`;
         });
-        if (prev) el.value = prev;
+        if (prev) {
+          const exists = Array.from(el.options).some(opt => opt.value === prev);
+          if (exists) el.value = prev;
+        }
       });
     }
-
-    // =========================================================================
-    // EXPORT TEMPLATE & IMPORT EXCEL DATA SISWA
-    // =========================================================================
 
     function exportTemplateSiswa() {
       const contohKelas = (MASTER_DATA.kelas.length > 0)
@@ -1926,31 +1827,12 @@
         : '10 TKJ 1';
 
       const wb = XLSX.utils.book_new();
-
       const templateRows = [
-        {
-          NIS: '24001',
-          Nama_Lengkap: 'CONTOH SISWA LAKI-LAKI (HAPUS BARIS INI)',
-          Kelas: contohKelas,
-          Jenis_Kelamin: 'L',
-          Foto_URL: 'https://drive.google.com/file/d/...'
-        },
-        {
-          NIS: '24002',
-          Nama_Lengkap: 'CONTOH SISWA PEREMPUAN (HAPUS BARIS INI)',
-          Kelas: contohKelas,
-          Jenis_Kelamin: 'P',
-          Foto_URL: ''
-        }
+        { NIS: '24001', Nama_Lengkap: 'CONTOH SISWA LAKI-LAKI (HAPUS BARIS INI)', Kelas: contohKelas, Jenis_Kelamin: 'L', Foto_URL: '' },
+        { NIS: '24002', Nama_Lengkap: 'CONTOH SISWA PEREMPUAN (HAPUS BARIS INI)', Kelas: contohKelas, Jenis_Kelamin: 'P', Foto_URL: '' }
       ];
       const ws = XLSX.utils.json_to_sheet(templateRows);
-      ws['!cols'] = [
-        { wch: 15 },
-        { wch: 38 },
-        { wch: 18 },
-        { wch: 16 },
-        { wch: 42 }
-      ];
+      ws['!cols'] = [{ wch: 15 }, { wch: 38 }, { wch: 18 }, { wch: 16 }, { wch: 42 }];
       XLSX.utils.book_append_sheet(wb, ws, 'Template_Siswa');
 
       if (MASTER_DATA.kelas.length > 0) {
@@ -1986,8 +1868,7 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
+          const worksheet = workbook.Sheets[workbook.SheetNames[0]];
           const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
           jsonRows.forEach((row, idx) => {
@@ -2009,10 +1890,10 @@
 
             PARSED_EXCEL_SISWA.push({
               nis: nis || `SWS-${Date.now()}-${idx + 1}`,
-              nama: nama,
-              kelas: kelas,
+              nama,
+              kelas,
               jk: rawJk,
-              foto: foto
+              foto
             });
           });
 
@@ -2068,10 +1949,6 @@
       }
     }
 
-    // =========================================================================
-    // FUNGSI KELOLA DATA MASTER (TAMBAH, EDIT & HAPUS)
-    // =========================================================================
-
     function renderMasterTables() {
       const tbKelas = document.getElementById('tbody-mst-kelas');
       if (MASTER_DATA.kelas.length === 0) {
@@ -2082,14 +1959,14 @@
           tbKelas.innerHTML += `
             <tr>
               <td>${idx + 1}</td>
-              <td><strong>${k.ID_Kelas || '-'}</strong></td>
-              <td>${k.Nama_Kelas || '-'}</td>
-              <td><span style="background:#eff6ff; color:#1d4ed8; font-weight:700; padding:3px 9px; border-radius:6px; font-size:12px;">${k.Tingkat || '-'}</span></td>
-              <td>${k.Wali_Kelas || '-'}</td>
+              <td><strong>${escapeHtml(k.ID_Kelas || '-')}</strong></td>
+              <td>${escapeHtml(k.Nama_Kelas || '-')}</td>
+              <td><span style="background:#eff6ff; color:#1d4ed8; font-weight:700; padding:3px 9px; border-radius:6px; font-size:12px;">${escapeHtml(k.Tingkat || '-')}</span></td>
+              <td>${escapeHtml(k.Wali_Kelas || '-')}</td>
               <td>
                 <div class="action-btns">
-                  <button class="btn-edit" title="Edit Kelas" onclick="openEditModal('Master_Kelas', ${k._rowIndex})"><i class="fa-solid fa-pen"></i></button>
-                  <button class="btn-del" title="Hapus Kelas" onclick="hapusMasterItem('Master_Kelas', ${k._rowIndex}, '${escapeAttr(k.Nama_Kelas || k.ID_Kelas)}')"><i class="fa-solid fa-trash"></i></button>
+                  <button class="btn-edit" title="Edit Kelas" onclick="openEditModal('Master_Kelas', ${Number(k._rowIndex)})"><i class="fa-solid fa-pen"></i></button>
+                  <button class="btn-del" title="Hapus Kelas" onclick="hapusMasterItem('Master_Kelas', ${Number(k._rowIndex)}, '${escapeAttr(k.Nama_Kelas || k.ID_Kelas)}')"><i class="fa-solid fa-trash"></i></button>
                 </div>
               </td>
             </tr>`;
@@ -2105,13 +1982,13 @@
           tbMapel.innerHTML += `
             <tr>
               <td>${idx + 1}</td>
-              <td><strong>${m.ID_Mapel || '-'}</strong></td>
-              <td>${m.Nama_Mapel || '-'}</td>
-              <td><span style="background:#f0fdf4; color:#15803d; font-weight:700; padding:3px 9px; border-radius:6px; font-size:12px;">${m.Tingkat || '-'}</span></td>
+              <td><strong>${escapeHtml(m.ID_Mapel || '-')}</strong></td>
+              <td>${escapeHtml(m.Nama_Mapel || '-')}</td>
+              <td><span style="background:#f0fdf4; color:#15803d; font-weight:700; padding:3px 9px; border-radius:6px; font-size:12px;">${escapeHtml(m.Tingkat || '-')}</span></td>
               <td>
                 <div class="action-btns">
-                  <button class="btn-edit" title="Edit Mapel" onclick="openEditModal('Master_Mapel', ${m._rowIndex})"><i class="fa-solid fa-pen"></i></button>
-                  <button class="btn-del" title="Hapus Mapel" onclick="hapusMasterItem('Master_Mapel', ${m._rowIndex}, '${escapeAttr(m.ID_Mapel)}')"><i class="fa-solid fa-trash"></i></button>
+                  <button class="btn-edit" title="Edit Mapel" onclick="openEditModal('Master_Mapel', ${Number(m._rowIndex)})"><i class="fa-solid fa-pen"></i></button>
+                  <button class="btn-del" title="Hapus Mapel" onclick="hapusMasterItem('Master_Mapel', ${Number(m._rowIndex)}, '${escapeAttr(m.ID_Mapel)}')"><i class="fa-solid fa-trash"></i></button>
                 </div>
               </td>
             </tr>`;
@@ -2144,15 +2021,15 @@
           tbSiswa.innerHTML += `
             <tr>
               <td>${idx + 1}</td>
-              <td>${s.NIS || '-'}</td>
-              <td><strong>${s.Nama_Lengkap || '-'}</strong></td>
+              <td>${escapeHtml(s.NIS || '-')}</td>
+              <td><strong>${escapeHtml(s.Nama_Lengkap || '-')}</strong></td>
               <td style="text-align:center;">${jkBadge}</td>
-              <td>${s.Kelas || '-'}</td>
+              <td>${escapeHtml(s.Kelas || '-')}</td>
               <td>${hasFoto}</td>
               <td>
                 <div class="action-btns">
-                  <button class="btn-edit" title="Edit Siswa" onclick="openEditModal('Master_Siswa', ${s._rowIndex})"><i class="fa-solid fa-pen"></i></button>
-                  <button class="btn-del" title="Hapus Siswa" onclick="hapusMasterItem('Master_Siswa', ${s._rowIndex}, '${escapeAttr(s.Nama_Lengkap)}')"><i class="fa-solid fa-trash"></i></button>
+                  <button class="btn-edit" title="Edit Siswa" onclick="openEditModal('Master_Siswa', ${Number(s._rowIndex)})"><i class="fa-solid fa-pen"></i></button>
+                  <button class="btn-del" title="Hapus Siswa" onclick="hapusMasterItem('Master_Siswa', ${Number(s._rowIndex)}, '${escapeAttr(s.Nama_Lengkap)}')"><i class="fa-solid fa-trash"></i></button>
                 </div>
               </td>
             </tr>`;
@@ -2168,14 +2045,14 @@
           tbJadwal.innerHTML += `
             <tr>
               <td>${idx + 1}</td>
-              <td><strong>${j.Hari || '-'}</strong></td>
-              <td>Jam ke-${j.Jam_Ke || '-'}</td>
-              <td>${j.Kelas || '-'}</td>
-              <td>${j.ID_Mapel || '-'}</td>
+              <td><strong>${escapeHtml(j.Hari || '-')}</strong></td>
+              <td>Jam ke-${escapeHtml(j.Jam_Ke || '-')}</td>
+              <td>${escapeHtml(j.Kelas || '-')}</td>
+              <td>${escapeHtml(j.ID_Mapel || '-')}</td>
               <td>
                 <div class="action-btns">
-                  <button class="btn-edit" title="Edit Jadwal" onclick="openEditModal('Master_Jadwal', ${j._rowIndex})"><i class="fa-solid fa-pen"></i></button>
-                  <button class="btn-del" title="Hapus Jadwal" onclick="hapusMasterItem('Master_Jadwal', ${j._rowIndex}, '${escapeAttr(j.Hari + ' ' + j.Kelas)}')"><i class="fa-solid fa-trash"></i></button>
+                  <button class="btn-edit" title="Edit Jadwal" onclick="openEditModal('Master_Jadwal', ${Number(j._rowIndex)})"><i class="fa-solid fa-pen"></i></button>
+                  <button class="btn-del" title="Hapus Jadwal" onclick="hapusMasterItem('Master_Jadwal', ${Number(j._rowIndex)}, '${escapeAttr(j.Hari + ' ' + j.Kelas)}')"><i class="fa-solid fa-trash"></i></button>
                 </div>
               </td>
             </tr>`;
@@ -2235,7 +2112,7 @@
         MASTER_DATA.kelas.forEach(k => {
           const namaKls = k.Nama_Kelas || k.ID_Kelas;
           const sel = (String(item.Kelas).trim() === String(namaKls).trim()) ? 'selected' : '';
-          kelasOpts += `<option value="${escapeAttr(namaKls)}" ${sel}>${escapeAttr(namaKls)}</option>`;
+          kelasOpts += `<option value="${escapeAttr(namaKls)}" ${sel}>${escapeHtml(namaKls)}</option>`;
         });
         const rawJkNow = String(item.Jenis_Kelamin || '').trim().toUpperCase();
         const jkNow = rawJkNow.startsWith('L') ? 'L' : (rawJkNow.startsWith('P') ? 'P' : '');
@@ -2264,7 +2141,7 @@
         MASTER_DATA.kelas.forEach(k => {
           const namaKls = k.Nama_Kelas || k.ID_Kelas;
           const sel = (String(item.Kelas).trim() === String(namaKls).trim()) ? 'selected' : '';
-          kelasOpts += `<option value="${escapeAttr(namaKls)}" ${sel}>${escapeAttr(namaKls)}</option>`;
+          kelasOpts += `<option value="${escapeAttr(namaKls)}" ${sel}>${escapeHtml(namaKls)}</option>`;
         });
 
         let mapelOpts = '';
@@ -2272,7 +2149,7 @@
           const idM = m.ID_Mapel;
           const nmM = m.Nama_Mapel ? `${m.ID_Mapel} - ${m.Nama_Mapel}` : idM;
           const sel = (String(item.ID_Mapel).trim() === String(idM).trim()) ? 'selected' : '';
-          mapelOpts += `<option value="${escapeAttr(idM)}" ${sel}>${escapeAttr(nmM)}</option>`;
+          mapelOpts += `<option value="${escapeAttr(idM)}" ${sel}>${escapeHtml(nmM)}</option>`;
         });
 
         fieldsEl.innerHTML = `
@@ -2349,16 +2226,16 @@
       const btn = document.getElementById('btn-mst-kelas');
       btn.disabled = true;
       btn.innerText = 'MENYIMPAN...';
-
-      const record = {
-        idKelas: document.getElementById('mst-kls-id').value.trim(),
-        namaKelas: document.getElementById('mst-kls-nama').value.trim(),
-        tingkat: document.getElementById('mst-kls-tingkat').value,
-        waliKelas: document.getElementById('mst-kls-wali').value.trim()
-      };
-
       try {
-        await postToDrive({ action: 'tambahMasterKelas', record });
+        await postToDrive({
+          action: 'tambahMasterKelas',
+          record: {
+            idKelas: document.getElementById('mst-kls-id').value.trim(),
+            namaKelas: document.getElementById('mst-kls-nama').value.trim(),
+            tingkat: document.getElementById('mst-kls-tingkat').value,
+            waliKelas: document.getElementById('mst-kls-wali').value.trim()
+          }
+        });
         document.getElementById('mst-kls-id').value = '';
         document.getElementById('mst-kls-nama').value = '';
         document.getElementById('mst-kls-tingkat').value = '';
@@ -2378,15 +2255,15 @@
       const btn = document.getElementById('btn-mst-mapel');
       btn.disabled = true;
       btn.innerText = 'MENYIMPAN...';
-
-      const record = {
-        idMapel: document.getElementById('mst-mpl-id').value.trim(),
-        namaMapel: document.getElementById('mst-mpl-nama').value.trim(),
-        tingkat: document.getElementById('mst-mpl-tingkat').value
-      };
-
       try {
-        await postToDrive({ action: 'tambahMasterMapel', record });
+        await postToDrive({
+          action: 'tambahMasterMapel',
+          record: {
+            idMapel: document.getElementById('mst-mpl-id').value.trim(),
+            namaMapel: document.getElementById('mst-mpl-nama').value.trim(),
+            tingkat: document.getElementById('mst-mpl-tingkat').value
+          }
+        });
         document.getElementById('mst-mpl-id').value = '';
         document.getElementById('mst-mpl-nama').value = '';
         document.getElementById('mst-mpl-tingkat').value = '';
@@ -2405,17 +2282,17 @@
       const btn = document.getElementById('btn-mst-siswa-1');
       btn.disabled = true;
       btn.innerText = 'MENYIMPAN...';
-
-      const records = [{
-        nis: document.getElementById('mst-sws-nis').value.trim(),
-        nama: document.getElementById('mst-sws-nama').value.trim(),
-        kelas: document.getElementById('mst-sws-kelas').value.trim(),
-        jk: document.getElementById('mst-sws-jk').value,
-        foto: document.getElementById('mst-sws-foto').value.trim()
-      }];
-
       try {
-        await postToDrive({ action: 'tambahMasterSiswa', records });
+        await postToDrive({
+          action: 'tambahMasterSiswa',
+          records: [{
+            nis: document.getElementById('mst-sws-nis').value.trim(),
+            nama: document.getElementById('mst-sws-nama').value.trim(),
+            kelas: document.getElementById('mst-sws-kelas').value.trim(),
+            jk: document.getElementById('mst-sws-jk').value,
+            foto: document.getElementById('mst-sws-foto').value.trim()
+          }]
+        });
         document.getElementById('mst-sws-nis').value = '';
         document.getElementById('mst-sws-nama').value = '';
         document.getElementById('mst-sws-jk').value = '';
@@ -2435,16 +2312,16 @@
       const btn = document.getElementById('btn-mst-jadwal');
       btn.disabled = true;
       btn.innerText = 'MENYIMPAN...';
-
-      const record = {
-        hari: document.getElementById('mst-jdw-hari').value,
-        jamKe: document.getElementById('mst-jdw-jam').value.trim(),
-        kelas: document.getElementById('mst-jdw-kelas').value,
-        idMapel: document.getElementById('mst-jdw-mapel').value
-      };
-
       try {
-        await postToDrive({ action: 'tambahMasterJadwal', record });
+        await postToDrive({
+          action: 'tambahMasterJadwal',
+          record: {
+            hari: document.getElementById('mst-jdw-hari').value,
+            jamKe: document.getElementById('mst-jdw-jam').value.trim(),
+            kelas: document.getElementById('mst-jdw-kelas').value,
+            idMapel: document.getElementById('mst-jdw-mapel').value
+          }
+        });
         document.getElementById('mst-jdw-jam').value = '';
         await initDatabase(USER_PIN, true);
         alert('Jadwal Mengajar berhasil ditambahkan!');
@@ -2459,7 +2336,6 @@
     async function hapusMasterItem(sheetName, rowIndex, labelItem) {
       if (!rowIndex) return alert('Nomor baris tidak ditemukan. Muat ulang halaman.');
       if (!confirm(`Yakin ingin menghapus "${labelItem}" dari database?`)) return;
-
       try {
         await postToDrive({ action: 'hapusMasterRow', sheetName, rowIndex });
         await initDatabase(USER_PIN, true);
@@ -2469,14 +2345,9 @@
       }
     }
 
-    // =========================================================================
-    // DASHBOARD, PRESENSI, JURNAL, NILAI & LAPORAN
-    // =========================================================================
-
     function renderDashboardKehadiran(perKelas) {
       const container = document.getElementById('dashboard-kehadiran-container');
       const daftarKelas = MASTER_DATA.kelas || [];
-
       if (daftarKelas.length === 0) {
         container.innerHTML = `<p style="color:var(--muted); font-size:13px;">Belum ada data kelas.</p>`;
         return;
@@ -2496,7 +2367,7 @@
         container.innerHTML += `
           <div style="border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:#f8fafc;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:13px; color:var(--navy);">${namaKls}</strong>
+              <strong style="font-size:13px; color:var(--navy);">${escapeHtml(namaKls)}</strong>
               <span style="font-size:13px; font-weight:800; color:${barColor};">${info.total > 0 ? pct + '%' : 'Belum ada data'}</span>
             </div>
             <div style="width:100%; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-bottom:8px;">
@@ -2535,10 +2406,10 @@
           <tr>
             <td>${idx + 1}</td>
             <td>
-              <strong style="color:var(--navy);">${s.nama}</strong>
-              <div style="font-size:11px; color:var(--muted);">NIS: ${s.nis}</div>
+              <strong style="color:var(--navy);">${escapeHtml(s.nama)}</strong>
+              <div style="font-size:11px; color:var(--muted);">NIS: ${escapeHtml(s.nis)}</div>
             </td>
-            <td><strong>${s.kelas}</strong></td>
+            <td><strong>${escapeHtml(s.kelas)}</strong></td>
             <td style="text-align:center; font-weight:700; color:#15803d;">${s.hadir} / ${s.total}</td>
             <td style="text-align:center; font-size:12px;">
               <span style="color:#ea580c; font-weight:700;">S:${s.sakit}</span> |
@@ -2561,16 +2432,16 @@
       const tbody = document.getElementById('tbody-jadwal-hari-ini');
       const jadwalToday = MASTER_DATA.jadwal.filter(j => String(j.Hari).trim().toLowerCase() === namaHari.toLowerCase());
       if (jadwalToday.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Tidak ada jadwal mengajar pada hari ${namaHari}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Tidak ada jadwal mengajar pada hari ${escapeHtml(namaHari)}.</td></tr>`;
         return;
       }
       tbody.innerHTML = '';
       jadwalToday.forEach(j => {
         tbody.innerHTML += `
           <tr>
-            <td><strong>Jam ke-${j.Jam_Ke}</strong></td>
-            <td>${j.Kelas}</td>
-            <td>${j.ID_Mapel}</td>
+            <td><strong>Jam ke-${escapeHtml(j.Jam_Ke)}</strong></td>
+            <td>${escapeHtml(j.Kelas)}</td>
+            <td>${escapeHtml(j.ID_Mapel)}</td>
             <td><button class="btn" style="padding:6px 12px; font-size:12px;" onclick="quickPresensi('${escapeAttr(j.Kelas)}', '${escapeAttr(j.ID_Mapel)}')">Isi Presensi</button></td>
           </tr>`;
       });
@@ -2584,7 +2455,7 @@
     }
 
     function fixDrivePhoto(url) {
-      if (!url || String(url).trim() === '') return 'https://via.placeholder.com/150x200?text=No+Foto';
+      if (!url || String(url).trim() === '') return FALLBACK_PHOTO;
       const match = String(url).match(/[-\w]{25,}/);
       if (match && String(url).includes('drive.google.com')) {
         return `https://drive.google.com/thumbnail?sz=w400&id=${match[0]}`;
@@ -2597,7 +2468,7 @@
       const container = document.getElementById('presensi-cards-container');
       const list = MASTER_DATA.siswa.filter(s => String(s.Kelas).trim() === kelas);
       if (list.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:var(--alpa); padding:30px 0;">Tidak ada data siswa untuk kelas ${kelas}.</p>`;
+        container.innerHTML = `<p style="text-align:center; color:var(--alpa); padding:30px 0;">Tidak ada data siswa untuk kelas ${escapeHtml(kelas)}.</p>`;
         return;
       }
       container.innerHTML = '';
@@ -2607,9 +2478,9 @@
         const foto = s.Foto_URL || s.Foto_Siswa || '';
         container.innerHTML += `
           <div class="student-card" data-nama="${escapeAttr(nama.toLowerCase())}" data-nis="${escapeAttr(nis.toLowerCase())}" data-raw-nama="${escapeAttr(nama)}" data-raw-nis="${escapeAttr(nis)}">
-            <div class="photo-frame"><img src="${escapeAttr(fixDrivePhoto(foto))}" loading="lazy" referrerpolicy="no-referrer"></div>
-            <div class="st-name">${nama}</div>
-            <div class="st-nis">ID: ${nis}</div>
+            <div class="photo-frame"><img src="${escapeAttr(fixDrivePhoto(foto))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_PHOTO}';"></div>
+            <div class="st-name">${escapeHtml(nama)}</div>
+            <div class="st-nis">ID: ${escapeHtml(nis)}</div>
             <div class="radio-bar">
               <label class="radio-opt" style="color:var(--hadir)"><input type="radio" name="st_${idx}" value="Hadir" checked> H</label>
               <label class="radio-opt" style="color:var(--dispen)"><input type="radio" name="st_${idx}" value="Dispen"> D</label>
@@ -2665,7 +2536,7 @@
       const records = [];
       cards.forEach((card, idx) => {
         const status = card.querySelector(`input[name="st_${idx}"]:checked`).value;
-        records.push({ nis: card.dataset.rawNis, nama: card.dataset.rawNama, status: status, keterangan: '' });
+        records.push({ nis: card.dataset.rawNis, nama: card.dataset.rawNama, status, keterangan: '' });
       });
 
       try {
@@ -2725,7 +2596,7 @@
       const tbody = document.getElementById('tbody-nilai');
       const list = MASTER_DATA.siswa.filter(s => String(s.Kelas).trim() === kelas);
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--alpa);">Tidak ada siswa di kelas ${kelas}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--alpa);">Tidak ada siswa di kelas ${escapeHtml(kelas)}.</td></tr>`;
         return;
       }
       tbody.innerHTML = '';
@@ -2733,7 +2604,7 @@
         const nis = s.NIS ? String(s.NIS) : `SWS-${idx + 1}`;
         tbody.innerHTML += `
           <tr class="nilai-row" data-nis="${escapeAttr(nis)}" data-nama="${escapeAttr(s.Nama_Lengkap)}">
-            <td>${idx + 1}</td><td>${nis}</td><td><strong>${s.Nama_Lengkap}</strong></td>
+            <td>${idx + 1}</td><td>${escapeHtml(nis)}</td><td><strong>${escapeHtml(s.Nama_Lengkap)}</strong></td>
             <td><input type="number" class="input-skor" min="0" max="100" placeholder="0-100"></td>
           </tr>`;
       });
@@ -2767,15 +2638,12 @@
       }
     }
 
-    // LAPORAN 1: REKAP PRESENSI SEMESTER (16 PERTEMUAN)
     async function loadRekapLaporan() {
       const kelas = document.getElementById('rek-kelas').value;
       const mapel = document.getElementById('rek-mapel').value;
       const semester = document.getElementById('rek-semester').value;
 
-      if (!kelas || !mapel) {
-        return alert('Silakan pilih Kelas dan Mata Pelajaran terlebih dahulu!');
-      }
+      if (!kelas || !mapel) return alert('Silakan pilih Kelas dan Mata Pelajaran terlebih dahulu!');
 
       const container = document.getElementById('rekap-matrix-container');
       container.innerHTML = `<p style="text-align:center; padding:24px 0;"><i class="fa-solid fa-spinner fa-spin"></i> Menyusun matriks 16 pertemuan dari Google Drive...</p>`;
@@ -2802,7 +2670,7 @@
           .sort((a, b) => String(a.Nama_Lengkap).localeCompare(String(b.Nama_Lengkap)));
 
         if (siswaKelas.length === 0) {
-          container.innerHTML = `<p style="text-align:center; color:var(--alpa);">Data siswa untuk kelas ${kelas} tidak ditemukan.</p>`;
+          container.innerHTML = `<p style="text-align:center; color:var(--alpa);">Data siswa untuk kelas ${escapeHtml(kelas)} tidak ditemukan.</p>`;
           return;
         }
 
@@ -2820,29 +2688,13 @@
         document.getElementById('lbl-rek-kls').innerText = kelas;
         document.getElementById('lbl-rek-mpl').innerText = mapel;
 
-        let html = `<table class="matrix-table"><thead>`;
-        html += `<tr class="matrix-head-main">
-          <th rowspan="2" style="width:32px;">No</th>
-          <th rowspan="2" style="min-width:190px; text-align:left; padding-left:8px;">Nama Siswa</th>`;
-
-        for (let i = 0; i < totalCols; i++) {
-          html += `<th style="min-width:34px;">${i + 1}</th>`;
-        }
-
-        html += `
-          <th rowspan="2" class="th-h">H</th>
-          <th rowspan="2" class="th-d">D</th>
-          <th rowspan="2" class="th-s">S</th>
-          <th rowspan="2" class="th-i">I</th>
-          <th rowspan="2" class="th-a">A</th>
-          <th rowspan="2" class="th-pct">% Hadir</th>
-        </tr>`;
-
-        html += `<tr class="matrix-head-date">`;
+        let html = `<table class="matrix-table"><thead><tr class="matrix-head-main"><th rowspan="2" style="width:32px;">No</th><th rowspan="2" style="min-width:190px; text-align:left; padding-left:8px;">Nama Siswa</th>`;
+        for (let i = 0; i < totalCols; i++) html += `<th style="min-width:34px;">${i + 1}</th>`;
+        html += `<th rowspan="2" class="th-h">H</th><th rowspan="2" class="th-d">D</th><th rowspan="2" class="th-s">S</th><th rowspan="2" class="th-i">I</th><th rowspan="2" class="th-a">A</th><th rowspan="2" class="th-pct">% Hadir</th></tr><tr class="matrix-head-date">`;
         for (let i = 0; i < totalCols; i++) {
           if (uniqueDates[i]) {
             const parts = uniqueDates[i].split('-');
-            html += `<th title="${uniqueDates[i]}">${parts[2]}/${parts[1]}</th>`;
+            html += `<th title="${escapeAttr(uniqueDates[i])}">${escapeHtml(parts[2])}/${escapeHtml(parts[1])}</th>`;
           } else {
             html += `<th>-</th>`;
           }
@@ -2855,13 +2707,9 @@
           const nis = String(s.NIS || '').trim();
           const nama = String(s.Nama_Lengkap || '').trim();
           const rec = statusMap[nis] || statusMap[nama] || {};
-
           let cntH = 0, cntD = 0, cntS = 0, cntI = 0, cntA = 0;
 
-          html += `<tr>
-            <td>${idx + 1}</td>
-            <td class="col-nama">${nama}</td>`;
-
+          html += `<tr><td>${idx + 1}</td><td class="col-nama">${escapeHtml(nama)}</td>`;
           for (let i = 0; i < totalCols; i++) {
             const tgl = uniqueDates[i];
             const st = tgl ? (rec[tgl] || '') : '';
@@ -2871,29 +2719,17 @@
             else if (st === 'I') cntI++;
             else if (st === 'A') cntA++;
 
-            html += `<td class="st-cell st-${st}">${st}</td>`;
+            html += `<td class="st-cell st-${escapeAttr(st)}">${escapeHtml(st)}</td>`;
           }
 
           const totalEfektif = uniqueDates.length;
           const pctHadir = totalEfektif > 0 ? Math.round(((cntH + cntD) / totalEfektif) * 100) + '%' : '0%';
-
-          html += `
-            <td><strong>${cntH}</strong></td>
-            <td><strong>${cntD}</strong></td>
-            <td><strong>${cntS}</strong></td>
-            <td><strong>${cntI}</strong></td>
-            <td><strong>${cntA}</strong></td>
-            <td><strong>${pctHadir}</strong></td>
-          </tr>`;
+          html += `<td><strong>${cntH}</strong></td><td><strong>${cntD}</strong></td><td><strong>${cntS}</strong></td><td><strong>${cntI}</strong></td><td><strong>${cntA}</strong></td><td><strong>${pctHadir}</strong></td></tr>`;
         });
 
-        html += `</tbody><tfoot><tr class="matrix-footer">
-          <td colspan="2" style="text-align:right; padding-right:10px;">Jumlah Hadir per Pertemuan</td>`;
-        for (let i = 0; i < totalCols; i++) {
-          html += `<td>${uniqueDates[i] ? hadirPerPertemuan[i] : 0}</td>`;
-        }
+        html += `</tbody><tfoot><tr class="matrix-footer"><td colspan="2" style="text-align:right; padding-right:10px;">Jumlah Hadir per Pertemuan</td>`;
+        for (let i = 0; i < totalCols; i++) html += `<td>${uniqueDates[i] ? hadirPerPertemuan[i] : 0}</td>`;
         html += `<td colspan="6"></td></tr></tfoot></table>`;
-
         container.innerHTML = html;
       } catch (err) {
         console.error(err);
@@ -2901,7 +2737,6 @@
       }
     }
 
-    // LAPORAN 2: JURNAL MENGAJAR (KBM)
     async function loadLaporanJurnal() {
       const kelas = document.getElementById('lapjrn-kelas').value;
       const mapel = document.getElementById('lapjrn-mapel').value;
@@ -2931,13 +2766,13 @@
           tbody.innerHTML += `
             <tr>
               <td>${idx + 1}</td>
-              <td><strong>${r.Tanggal || '-'}</strong></td>
-              <td>${r.Kelas || '-'}</td>
-              <td>${r.ID_Mapel || '-'}</td>
-              <td>${r.Jam_Ke || '-'}</td>
-              <td style="text-align:left; padding-left:8px; white-space:normal;">${r.Materi_Pokok || '-'}</td>
-              <td><span style="color:#15803d; font-weight:700;">${r.Hadir || 0}</span> / <span style="color:#dc2626; font-weight:700;">${r.Absen || 0}</span></td>
-              <td style="text-align:left; padding-left:8px; white-space:normal; color:#475569;">${r.Catatan_KBM || '-'}</td>
+              <td><strong>${escapeHtml(r.Tanggal || '-')}</strong></td>
+              <td>${escapeHtml(r.Kelas || '-')}</td>
+              <td>${escapeHtml(r.ID_Mapel || '-')}</td>
+              <td>${escapeHtml(r.Jam_Ke || '-')}</td>
+              <td style="text-align:left; padding-left:8px; white-space:normal;">${escapeHtml(r.Materi_Pokok || '-')}</td>
+              <td><span style="color:#15803d; font-weight:700;">${Number(r.Hadir) || 0}</span> / <span style="color:#dc2626; font-weight:700;">${Number(r.Absen) || 0}</span></td>
+              <td style="text-align:left; padding-left:8px; white-space:normal; color:#475569;">${escapeHtml(r.Catatan_KBM || '-')}</td>
             </tr>`;
         });
       } catch (err) {
@@ -2946,38 +2781,27 @@
       }
     }
 
-    // PENGATURAN BOBOT & LAPORAN 3: LEGER NILAI PESERTA DIDIK
     function updateBobotBadge() {
       const bRph = Number(document.getElementById('bobot-rph').value) || 0;
       const bUts = Number(document.getElementById('bobot-uts').value) || 0;
       const bUas = Number(document.getElementById('bobot-uas').value) || 0;
       const total = bRph + bUts + bUas;
-
       const badge = document.getElementById('badge-total-bobot');
       badge.innerText = `Total Bobot: ${total}%`;
-      if (total === 100) {
-        badge.className = 'bobot-badge bobot-ok';
-      } else {
-        badge.className = 'bobot-badge bobot-warn';
-      }
+      badge.className = total === 100 ? 'bobot-badge bobot-ok' : 'bobot-badge bobot-warn';
     }
 
     async function loadLaporanNilai() {
       const kelas = document.getElementById('lapnil-kelas').value;
       const mapel = document.getElementById('lapnil-mapel').value;
       const kkm = Number(document.getElementById('lapnil-kkm').value) || 75;
-
       const bRph = Number(document.getElementById('bobot-rph').value) || 0;
       const bUts = Number(document.getElementById('bobot-uts').value) || 0;
       const bUas = Number(document.getElementById('bobot-uas').value) || 0;
       const totalBobot = bRph + bUts + bUas;
 
-      if (!kelas || !mapel) {
-        return alert('Silakan pilih Kelas dan Mata Pelajaran terlebih dahulu!');
-      }
-      if (totalBobot !== 100) {
-        return alert(`Total bobot RPH + UTS + UAS saat ini ${totalBobot}%. Pastikan jumlah bobot tepat 100%!`);
-      }
+      if (!kelas || !mapel) return alert('Silakan pilih Kelas dan Mata Pelajaran terlebih dahulu!');
+      if (totalBobot !== 100) return alert(`Total bobot RPH + UTS + UAS saat ini ${totalBobot}%. Pastikan jumlah bobot tepat 100%!`);
 
       const container = document.getElementById('leger-nilai-container');
       container.innerHTML = `<p style="text-align:center; padding:24px 0;"><i class="fa-solid fa-spinner fa-spin"></i> Menyusun leger nilai dari Google Drive...</p>`;
@@ -2995,7 +2819,7 @@
           .sort((a, b) => String(a.Nama_Lengkap).localeCompare(String(b.Nama_Lengkap)));
 
         if (siswaKelas.length === 0) {
-          container.innerHTML = `<p style="text-align:center; color:var(--alpa);">Data siswa untuk kelas ${kelas} tidak ditemukan.</p>`;
+          container.innerHTML = `<p style="text-align:center; color:var(--alpa);">Data siswa untuk kelas ${escapeHtml(kelas)} tidak ditemukan.</p>`;
           return;
         }
 
@@ -3013,42 +2837,30 @@
         document.getElementById('lbl-lapnil-kkm').innerText = kkm;
         document.getElementById('lbl-lapnil-bobot').innerText = `RPH ${bRph}% | UTS ${bUts}% | UAS ${bUas}%`;
 
-        let html = `<table id="tabel-leger-nilai" class="leger-table">
-          <thead>
-            <tr>
-              <th rowspan="4" style="width:32px;">No.</th>
-              <th rowspan="4" style="width:65px;">NIS.</th>
-              <th rowspan="4" style="min-width:200px;">Nama Peserta Didik</th>
-              <th colspan="14">NILAI</th>
-              <th rowspan="4" class="vertical-th"><span>RPH (${bRph}%)</span></th>
-              <th rowspan="4" class="vertical-th"><span>UTS (${bUts}%)</span></th>
-              <th rowspan="4" class="vertical-th"><span>UAS (${bUas}%)</span></th>
-              <th rowspan="4" style="min-width:42px;">NR</th>
-              <th rowspan="4" style="min-width:42px;">Pred</th>
-            </tr>
-            <tr>
-              <th colspan="14">Tugas (T) dan Penilaian Harian (PH)</th>
-            </tr>
-            <tr>
-              <th colspan="2">PH1</th>
-              <th colspan="2">PH2</th>
-              <th colspan="2">PH3</th>
-              <th colspan="2">PH4</th>
-              <th colspan="2">PH5</th>
-              <th colspan="2">PH6</th>
-              <th colspan="2">PH7</th>
-            </tr>
-            <tr>
-              <th style="min-width:28px;">T1</th><th style="min-width:30px;">PH1</th>
-              <th style="min-width:28px;">T2</th><th style="min-width:30px;">PH2</th>
-              <th style="min-width:28px;">T3</th><th style="min-width:30px;">PH3</th>
-              <th style="min-width:28px;">T4</th><th style="min-width:30px;">PH4</th>
-              <th style="min-width:28px;">T5</th><th style="min-width:30px;">PH5</th>
-              <th style="min-width:28px;">T6</th><th style="min-width:30px;">PH6</th>
-              <th style="min-width:28px;">T7</th><th style="min-width:30px;">PH7</th>
-            </tr>
-          </thead>
-          <tbody>`;
+        let html = `<table id="tabel-leger-nilai" class="leger-table"><thead>
+          <tr>
+            <th rowspan="4" style="width:32px;">No.</th>
+            <th rowspan="4" style="width:65px;">NIS.</th>
+            <th rowspan="4" style="min-width:200px;">Nama Peserta Didik</th>
+            <th colspan="14">NILAI</th>
+            <th rowspan="4" class="vertical-th"><span>RPH (${bRph}%)</span></th>
+            <th rowspan="4" class="vertical-th"><span>UTS (${bUts}%)</span></th>
+            <th rowspan="4" class="vertical-th"><span>UAS (${bUas}%)</span></th>
+            <th rowspan="4" style="min-width:42px;">NR</th>
+            <th rowspan="4" style="min-width:42px;">Pred</th>
+          </tr>
+          <tr><th colspan="14">Tugas (T) dan Penilaian Harian (PH)</th></tr>
+          <tr><th colspan="2">PH1</th><th colspan="2">PH2</th><th colspan="2">PH3</th><th colspan="2">PH4</th><th colspan="2">PH5</th><th colspan="2">PH6</th><th colspan="2">PH7</th></tr>
+          <tr>
+            <th style="min-width:28px;">T1</th><th style="min-width:30px;">PH1</th>
+            <th style="min-width:28px;">T2</th><th style="min-width:30px;">PH2</th>
+            <th style="min-width:28px;">T3</th><th style="min-width:30px;">PH3</th>
+            <th style="min-width:28px;">T4</th><th style="min-width:30px;">PH4</th>
+            <th style="min-width:28px;">T5</th><th style="min-width:30px;">PH5</th>
+            <th style="min-width:28px;">T6</th><th style="min-width:30px;">PH6</th>
+            <th style="min-width:28px;">T7</th><th style="min-width:30px;">PH7</th>
+          </tr>
+        </thead><tbody>`;
 
         const kolomList = ['T1', 'PH1', 'T2', 'PH2', 'T3', 'PH3', 'T4', 'PH4', 'T5', 'PH5', 'T6', 'PH6', 'T7', 'PH7'];
 
@@ -3057,10 +2869,7 @@
           const nama = String(s.Nama_Lengkap || '').trim();
           const sc = nilaiMap[nis] || nilaiMap[nama] || {};
 
-          html += `<tr>
-            <td>${idx + 1}</td>
-            <td>${nis || '-'}</td>
-            <td class="col-nama-leger">${nama}</td>`;
+          html += `<tr><td>${idx + 1}</td><td>${escapeHtml(nis || '-')}</td><td class="col-nama-leger">${escapeHtml(nama)}</td>`;
 
           let sumHarian = 0;
           let countHarian = 0;
@@ -3083,22 +2892,11 @@
 
           let totalSkorTerbobot = 0;
           let totalBobotTerisi = 0;
-
-          if (rph !== '' && bRph > 0) {
-            totalSkorTerbobot += (rph * bRph);
-            totalBobotTerisi += bRph;
-          }
-          if (uts !== '' && bUts > 0) {
-            totalSkorTerbobot += (uts * bUts);
-            totalBobotTerisi += bUts;
-          }
-          if (uas !== '' && bUas > 0) {
-            totalSkorTerbobot += (uas * bUas);
-            totalBobotTerisi += bUas;
-          }
+          if (rph !== '' && bRph > 0) { totalSkorTerbobot += (rph * bRph); totalBobotTerisi += bRph; }
+          if (uts !== '' && bUts > 0) { totalSkorTerbobot += (uts * bUts); totalBobotTerisi += bUts; }
+          if (uas !== '' && bUas > 0) { totalSkorTerbobot += (uas * bUas); totalBobotTerisi += bUas; }
 
           const nr = totalBobotTerisi > 0 ? Math.round(totalSkorTerbobot / totalBobotTerisi) : '';
-
           let pred = '';
           if (nr !== '') {
             if (nr >= 90) pred = 'A';
@@ -3126,70 +2924,36 @@
 
     function exportLegerExcel() {
       const table = document.getElementById('tabel-leger-nilai');
-      if (!table) {
-        return alert('Silakan tampilkan Leger Nilai terlebih dahulu sebelum melakukan export!');
-      }
-
+      if (!table) return alert('Silakan tampilkan Leger Nilai terlebih dahulu sebelum melakukan export!');
       const kelas = document.getElementById('lapnil-kelas').value || 'Kelas';
       const mapel = document.getElementById('lapnil-mapel').value || 'Mapel';
-
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.table_to_sheet(table, { raw: true });
-
       ws['!cols'] = [
-        { wch: 5 },
-        { wch: 12 },
-        { wch: 32 },
-        { wch: 5 }, { wch: 5 },
-        { wch: 5 }, { wch: 5 },
-        { wch: 5 }, { wch: 5 },
-        { wch: 5 }, { wch: 5 },
-        { wch: 5 }, { wch: 5 },
-        { wch: 5 }, { wch: 5 },
-        { wch: 5 }, { wch: 5 },
-        { wch: 10 },
-        { wch: 10 },
-        { wch: 10 },
-        { wch: 6 },
-        { wch: 6 }
+        { wch: 5 }, { wch: 12 }, { wch: 32 },
+        { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 },
+        { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 },
+        { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 6 }, { wch: 6 }
       ];
-
       XLSX.utils.book_append_sheet(wb, ws, 'Leger_Nilai');
-      const fileName = `Leger_Nilai_${kelas.replace(/\s+/g, '_')}_${mapel.replace(/\s+/g, '_')}.xlsx`;
-      XLSX.writeFile(wb, fileName);
+      XLSX.writeFile(wb, `Leger_Nilai_${kelas.replace(/\s+/g, '_')}_${mapel.replace(/\s+/g, '_')}.xlsx`);
     }
-
-    // =========================================================================
-    // PENGATURAN & WIPE DATA TAHUN AJARAN BARU
-    // =========================================================================
 
     function validateWipeButton() {
       const txt = document.getElementById('wipe-confirm-text').value.trim();
-      const btn = document.getElementById('btn-execute-wipe');
-      btn.disabled = (txt !== 'HAPUS');
+      document.getElementById('btn-execute-wipe').disabled = (txt !== 'HAPUS');
     }
 
     async function executeWipeData() {
       const targets = Array.from(document.querySelectorAll('.wipe-chk:checked')).map(el => el.value);
-      if (targets.length === 0) {
-        return alert('Pilih minimal satu kategori data yang ingin dibersihkan!');
-      }
+      if (targets.length === 0) return alert('Pilih minimal satu kategori data yang ingin dibersihkan!');
 
       const pinInput = document.getElementById('wipe-confirm-pin').value.trim();
-      if (!pinInput) {
-        return alert('Masukkan PIN Guru Anda untuk mengonfirmasi penghapusan data.');
-      }
-      if (pinInput !== USER_PIN) {
-        return alert('PIN Guru tidak sesuai!');
-      }
+      if (!pinInput) return alert('Masukkan PIN Guru Anda untuk mengonfirmasi penghapusan data.');
+      if (pinInput !== USER_PIN) return alert('PIN Guru tidak sesuai!');
 
       const buatBackup = document.getElementById('wipe-auto-backup').checked;
-      const konfirmasiAkhir = confirm(
-        `PERINGATAN AKHIR:\n\nAnda akan mengosongkan ${targets.length} tabel (${targets.join(', ')}).\n` +
-        (buatBackup ? 'File backup otomatis akan dibuat di Google Drive terlebih dahulu.\n\n' : 'TANPA BACKUP!\n\n') +
-        'Lanjutkan proses reset data?'
-      );
-      if (!konfirmasiAkhir) return;
+      if (!confirm(`PERINGATAN AKHIR:\n\nAnda akan mengosongkan ${targets.length} tabel (${targets.join(', ')}).\nLanjutkan proses reset data?`)) return;
 
       const btn = document.getElementById('btn-execute-wipe');
       const resBox = document.getElementById('wipe-result-box');
@@ -3198,42 +2962,30 @@
       resBox.style.display = 'none';
 
       try {
-        const result = await postToDrive({
-          action: 'wipeDataTahunAjaran',
-          targets: targets,
-          backup: buatBackup
-        });
-
+        const result = await postToDrive({ action: 'wipeDataTahunAjaran', targets, backup: buatBackup });
         document.getElementById('wipe-confirm-pin').value = '';
         document.getElementById('wipe-confirm-text').value = '';
 
         let backupHtml = '';
         if (result.backupUrl) {
-          backupHtml = `<br><i class="fa-solid fa-box-archive"></i> File Backup tersimpan: <a href="${escapeAttr(result.backupUrl)}" target="_blank" style="color:#1d4ed8; font-weight:700; text-decoration:underline;">${escapeAttr(result.backupName)}</a>`;
+          backupHtml = `<br><i class="fa-solid fa-box-archive"></i> File Backup tersimpan: <a href="${escapeAttr(result.backupUrl)}" target="_blank" style="color:#1d4ed8; font-weight:700; text-decoration:underline;">${escapeHtml(result.backupName)}</a>`;
         }
 
         resBox.style.display = 'block';
         resBox.innerHTML = `
           <div style="background:#dcfce7; color:#15803d; border:1px solid #86efac; padding:12px; border-radius:10px;">
             <strong><i class="fa-solid fa-circle-check"></i> Data berhasil dibersihkan!</strong><br>
-            Tabel yang di-reset: <code>${(result.wiped || targets).join(', ')}</code>
+            Tabel yang di-reset: <code>${escapeHtml((result.wiped || targets).join(', '))}</code>
             ${backupHtml}
-          </div>
-        `;
-
+          </div>`;
         await initDatabase(USER_PIN, true);
       } catch (err) {
-        const msg = (err && err.message) ? err.message : String(err);
-        alert('Gagal melakukan reset data: ' + msg);
+        alert('Gagal melakukan reset data: ' + (err.message || err));
       } finally {
         btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> BERSIHKAN DATA SEKARANG';
         validateWipeButton();
       }
     }
-
-    // =========================================================================
-    // PULIHKAN (RESTORE) DATA DARI BACKUP GOOGLE DRIVE
-    // =========================================================================
 
     async function loadBackupList() {
       const sel = document.getElementById('restore-file-select');
@@ -3242,14 +2994,9 @@
       linkPreview.classList.add('hidden');
 
       try {
-        const res = await fetch(`${API_URL}?action=getBackupList&pin=${encodeURIComponent(USER_PIN)}`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
+        const res = await fetch(`${API_URL}?action=getBackupList&pin=${encodeURIComponent(USER_PIN)}`, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
-        if (data.status !== 'success') {
-          throw new Error(data.message || 'Gagal memuat daftar backup.');
-        }
+        if (data.status !== 'success') throw new Error(data.message || 'Gagal memuat daftar backup.');
 
         BACKUP_FILES_CACHE = data.backups || [];
         if (BACKUP_FILES_CACHE.length === 0) {
@@ -3262,11 +3009,9 @@
           let tglLabel = '';
           if (b.createdTime) {
             const d = new Date(b.createdTime);
-            if (!isNaN(d)) {
-              tglLabel = ` (${d.toLocaleDateString('id-ID')} ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })})`;
-            }
+            if (!isNaN(d)) tglLabel = ` (${d.toLocaleDateString('id-ID')} ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })})`;
           }
-          sel.innerHTML += `<option value="${escapeAttr(b.id)}">${escapeAttr(b.name + tglLabel)}</option>`;
+          sel.innerHTML += `<option value="${escapeAttr(b.id)}">${escapeHtml(b.name + tglLabel)}</option>`;
         });
       } catch (err) {
         sel.innerHTML = `<option value="" selected disabled>Gagal memuat daftar backup.</option>`;
@@ -3288,26 +3033,16 @@
 
     async function executeRestoreBackup() {
       const backupId = document.getElementById('restore-file-select').value;
-      if (!backupId) {
-        return alert('Silakan muat dan pilih file backup terlebih dahulu!');
-      }
+      if (!backupId) return alert('Silakan muat dan pilih file backup terlebih dahulu!');
 
       const targets = Array.from(document.querySelectorAll('.restore-chk:checked')).map(el => el.value);
-      if (targets.length === 0) {
-        return alert('Pilih minimal satu tabel yang ingin dipulihkan!');
-      }
+      if (targets.length === 0) return alert('Pilih minimal satu tabel yang ingin dipulihkan!');
 
       const foundFile = BACKUP_FILES_CACHE.find(b => b.id === backupId);
       const fileName = foundFile ? foundFile.name : backupId;
       const safetyBackup = document.getElementById('restore-safety-backup').checked;
 
-      const konfirmasi = confirm(
-        `KONFIRMASI PEMULIHAN BACKUP:\n\n` +
-        `File Sumber: ${fileName}\n` +
-        `Tabel Dipulihkan: ${targets.join(', ')}\n\n` +
-        `Data aktif saat ini pada tabel yang dipilih akan digantikan dengan isi dari file backup tersebut. Lanjutkan?`
-      );
-      if (!konfirmasi) return;
+      if (!confirm(`KONFIRMASI PEMULIHAN BACKUP:\n\nFile Sumber: ${fileName}\nTabel Dipulihkan: ${targets.join(', ')}\n\nLanjutkan?`)) return;
 
       const btn = document.getElementById('btn-execute-restore');
       const resBox = document.getElementById('restore-result-box');
@@ -3316,27 +3051,18 @@
       resBox.style.display = 'none';
 
       try {
-        const result = await postToDrive({
-          action: 'restoreBackupData',
-          backupId: backupId,
-          targets: targets,
-          safetyBackup: safetyBackup
-        });
-
+        const result = await postToDrive({ action: 'restoreBackupData', backupId, targets, safetyBackup });
         let safetyHtml = '';
         if (result.safetyUrl) {
-          safetyHtml = `<br><i class="fa-solid fa-shield-halved"></i> Backup pengaman sebelum restore: <a href="${escapeAttr(result.safetyUrl)}" target="_blank" style="color:#0369a1; font-weight:700; text-decoration:underline;">${escapeAttr(result.safetyName)}</a>`;
+          safetyHtml = `<br><i class="fa-solid fa-shield-halved"></i> Backup pengaman sebelum restore: <a href="${escapeAttr(result.safetyUrl)}" target="_blank" style="color:#0369a1; font-weight:700; text-decoration:underline;">${escapeHtml(result.safetyName)}</a>`;
         }
-
         resBox.style.display = 'block';
         resBox.innerHTML = `
           <div style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; padding:12px; border-radius:10px;">
             <strong><i class="fa-solid fa-circle-check"></i> Data berhasil dipulihkan!</strong><br>
-            Rincian: <code>${(result.restored || targets).join(', ')}</code>
+            Rincian: <code>${escapeHtml((result.restored || targets).join(', '))}</code>
             ${safetyHtml}
-          </div>
-        `;
-
+          </div>`;
         await initDatabase(USER_PIN, true);
       } catch (err) {
         alert('Gagal memulihkan backup: ' + (err.message || err));
@@ -3367,7 +3093,7 @@
 
       selTahun.innerHTML = `<option value="">Semua Tahun Lulus (${list.length} Alumni)</option>`;
       uniqueTahun.forEach(th => {
-        selTahun.innerHTML += `<option value="${escapeAttr(th)}">Lulusan Tahun ${escapeAttr(th)}</option>`;
+        selTahun.innerHTML += `<option value="${escapeAttr(th)}">Lulusan Tahun ${escapeHtml(th)}</option>`;
       });
       if (prevTahun && uniqueTahun.includes(prevTahun)) selTahun.value = prevTahun;
 
@@ -3379,10 +3105,7 @@
         const nama = String(a.Nama_Lengkap || a.nama_lengkap || '').toLowerCase();
         const nis = String(a.NIS || a.nis || '').toLowerCase();
         const kls = String(a.Kelas_Terakhir || a.kelas_terakhir || a.Kelas || '').toLowerCase();
-
-        const matchTh = filterTh ? th === filterTh : true;
-        const matchQ = q ? (nama.includes(q) || nis.includes(q) || kls.includes(q)) : true;
-        return matchTh && matchQ;
+        return (filterTh ? th === filterTh : true) && (q ? (nama.includes(q) || nis.includes(q) || kls.includes(q)) : true);
       });
 
       if (filtered.length === 0) {
@@ -3408,14 +3131,12 @@
         tbody.innerHTML += `
           <tr>
             <td>${idx + 1}</td>
-            <td>
-              <img src="${escapeAttr(fotoUrl)}" loading="lazy" referrerpolicy="no-referrer" style="width:42px; height:54px; object-fit:cover; border-radius:6px; border:1px solid var(--border);">
-            </td>
-            <td><span style="background:#dcfce7; color:#15803d; font-weight:800; padding:3px 9px; border-radius:6px; font-size:12px;">${th}</span></td>
-            <td>${nis}</td>
-            <td><strong>${nama}</strong></td>
+            <td><img src="${escapeAttr(fotoUrl)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_PHOTO}';" style="width:42px; height:54px; object-fit:cover; border-radius:6px; border:1px solid var(--border);"></td>
+            <td><span style="background:#dcfce7; color:#15803d; font-weight:800; padding:3px 9px; border-radius:6px; font-size:12px;">${escapeHtml(th)}</span></td>
+            <td>${escapeHtml(nis)}</td>
+            <td><strong>${escapeHtml(nama)}</strong></td>
             <td style="text-align:center;">${jkBadge}</td>
-            <td>${kls}</td>
+            <td>${escapeHtml(kls)}</td>
           </tr>`;
       });
     }
@@ -3424,7 +3145,6 @@
       const sel = document.getElementById('promo-kelas-tujuan');
       const inputBaru = document.getElementById('promo-kelas-tujuan-baru');
       if (!sel || !inputBaru) return;
-
       if (sel.value === '__NEW__') {
         inputBaru.classList.remove('hidden');
         inputBaru.focus();
@@ -3455,9 +3175,7 @@
 
       const pesanKonfirmasi = (mode === 'luluskanKelas')
         ? `Luluskan ${jumlahSiswa} siswa dari kelas "${kelasAsal}" ke arsip Data Alumni (Tahun Lulus ${tahunLulus})?`
-        : `Pindahkan ${jumlahSiswa} siswa dari kelas "${kelasAsal}" ke "${kelasTujuan}"?` +
-          (pindahWali ? `\n• Wali Kelas dari "${kelasAsal}" juga akan dipindahkan ke "${kelasTujuan}".` : '') +
-          (selTujuan === '__NEW__' ? `\n• Kelas "${kelasTujuan}" otomatis ditambahkan ke Master Kelas.` : '');
+        : `Pindahkan ${jumlahSiswa} siswa dari kelas "${kelasAsal}" ke "${kelasTujuan}"?`;
 
       if (!confirm(pesanKonfirmasi)) return;
 
@@ -3468,12 +3186,12 @@
       try {
         const res = await postToDrive({
           action: 'naikKelasMassal',
-          mode: mode,
-          kelasAsal: kelasAsal,
-          kelasTujuan: kelasTujuan,
-          tahunLulus: tahunLulus,
-          pindahWali: pindahWali,
-          backup: backup
+          mode,
+          kelasAsal,
+          kelasTujuan,
+          tahunLulus,
+          pindahWali,
+          backup
         });
         const inputBaruEl = document.getElementById('promo-kelas-tujuan-baru');
         if (inputBaruEl) {
@@ -3481,11 +3199,7 @@
           inputBaruEl.classList.add('hidden');
         }
         await initDatabase(USER_PIN, true);
-        if (mode === 'luluskanKelas') {
-          alert(`Berhasil! ${res.affected} siswa kelas ${kelasAsal} telah dipindahkan ke Data Alumni (${tahunLulus}).`);
-        } else {
-          alert(`Berhasil! ${res.affected} siswa telah dipindahkan ke kelas ${kelasTujuan}${pindahWali ? ' beserta Wali Kelasnya' : ''}.`);
-        }
+        alert(`Berhasil memproses ${res.affected} siswa!`);
       } catch (err) {
         alert('Gagal memproses kenaikan kelas: ' + (err.message || err));
       } finally {
@@ -3493,10 +3207,6 @@
         btn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i> PROSES KENAIKAN KELAS MASSAL';
       }
     }
-
-    // =========================================================================
-    // PERANGKAT AJAR: PROTA, PROMES & AGENDA MENGAJAR
-    // =========================================================================
 
     function switchSubPerangkat(tab) {
       document.getElementById('pp-pane-prota').classList.toggle('hidden', tab !== 'prota');
@@ -3519,7 +3229,7 @@
           const code = `${bln}-${m}`;
           wrap.innerHTML += `
             <label style="display:inline-flex; align-items:center; gap:4px; background:#f1f5f9; padding:4px 8px; border-radius:6px; font-size:11px; text-transform:none; cursor:pointer;">
-              <input type="checkbox" class="chk-prm-week" value="${code}" style="width:14px; height:14px;"> ${code}
+              <input type="checkbox" class="chk-prm-week" value="${escapeAttr(code)}" style="width:14px; height:14px;"> ${escapeHtml(code)}
             </label>`;
         }
       });
@@ -3527,7 +3237,11 @@
 
     async function loadPerangkatAjar() {
       try {
-        const res = await fetch(`${API_URL}?action=getPerangkatAjar&pin=${encodeURIComponent(USER_PIN)}`);
+        const res = await fetch(`${API_URL}?action=getPerangkatAjar&pin=${encodeURIComponent(USER_PIN)}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (data.status === 'success') {
           PERANGKAT_DATA = data;
@@ -3535,8 +3249,12 @@
           renderPromesMatrix();
           renderAgendaTable();
           fillTpFromProta();
+        } else {
+          console.warn('getPerangkatAjar:', data.message);
         }
-      } catch (e) { console.error(e); }
+      } catch (e) {
+        console.error('Gagal memuat perangkat ajar:', e);
+      }
     }
 
     function renderProtaTable() {
@@ -3551,12 +3269,12 @@
         totalJp += Number(r.Alokasi_JP || 0);
         return `<tr>
           <td>${i + 1}</td>
-          <td>${r.Semester}</td>
-          <td><strong>${r.ID_Mapel}</strong> (Kls ${r.Tingkat})</td>
-          <td style="text-align:left; white-space:normal;">${r.Elemen_CP}</td>
-          <td style="text-align:left; white-space:normal;">${r.Tujuan_Pembelajaran}</td>
-          <td><strong>${r.Alokasi_JP} JP</strong></td>
-          <td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Master_Prota', ${r._rowIndex})"><i class="fa-solid fa-trash"></i></button></td>
+          <td>${escapeHtml(r.Semester)}</td>
+          <td><strong>${escapeHtml(r.ID_Mapel)}</strong> (Kls ${escapeHtml(r.Tingkat)})</td>
+          <td style="text-align:left; white-space:normal;">${escapeHtml(r.Elemen_CP)}</td>
+          <td style="text-align:left; white-space:normal;">${escapeHtml(r.Tujuan_Pembelajaran)}</td>
+          <td><strong>${Number(r.Alokasi_JP) || 0} JP</strong></td>
+          <td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Master_Prota', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button></td>
         </tr>`;
       }).join('') + `<tr style="background:#f1f5f9;"><td colspan="5" style="text-align:right; font-weight:800;">Total Alokasi Waktu:</td><td><strong>${totalJp} JP</strong></td><td class="no-print"></td></tr>`;
     }
@@ -3574,29 +3292,29 @@
           <th rowspan="2">Mapel</th>
           <th rowspan="2" style="min-width:220px;">Tujuan Pembelajaran / Materi</th>
           <th rowspan="2" style="width:45px;">JP</th>
-          ${bulanList.map(b => `<th colspan="4">${b}</th>`).join('')}
+          ${bulanList.map(b => `<th colspan="4">${escapeHtml(b)}</th>`).join('')}
           <th rowspan="2" class="no-print" style="width:50px;">Aksi</th>
         </tr>
         <tr>${bulanList.map(() => `<th>1</th><th>2</th><th>3</th><th>4</th>`).join('')}</tr>
       </thead><tbody>`;
 
       if (filtered.length === 0) {
-        html += `<tr><td colspan="29" style="text-align:center; color:var(--muted);">Belum ada data Promes semester ${sem}.</td></tr>`;
+        html += `<tr><td colspan="29" style="text-align:center; color:var(--muted);">Belum ada data Promes semester ${escapeHtml(sem)}.</td></tr>`;
       } else {
         filtered.forEach((r, idx) => {
           const aktif = String(r.Bulan_Minggu || '').split(',').map(x => x.trim());
           html += `<tr>
             <td>${idx + 1}</td>
-            <td><strong>${r.ID_Mapel}</strong> (${r.Tingkat})</td>
-            <td style="text-align:left; white-space:normal;">${r.Tujuan_Pembelajaran}</td>
-            <td><strong>${r.Alokasi_JP}</strong></td>`;
+            <td><strong>${escapeHtml(r.ID_Mapel)}</strong> (${escapeHtml(r.Tingkat)})</td>
+            <td style="text-align:left; white-space:normal;">${escapeHtml(r.Tujuan_Pembelajaran)}</td>
+            <td><strong>${Number(r.Alokasi_JP) || 0}</strong></td>`;
           bulanList.forEach(b => {
             for (let m = 1; m <= 4; m++) {
               const isChecked = aktif.includes(`${b}-${m}`);
               html += `<td style="${isChecked ? 'background:#2563eb; color:white; font-weight:800;' : ''}">${isChecked ? '✓' : ''}</td>`;
             }
           });
-          html += `<td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Master_Promes', ${r._rowIndex})"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+          html += `<td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Master_Promes', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button></td></tr>`;
         });
       }
       html += `</tbody></table>`;
@@ -3618,17 +3336,21 @@
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">Belum ada data agenda mengajar.</td></tr>`;
         return;
       }
-      tbody.innerHTML = rows.map((r, i) => `<tr>
-        <td>${i + 1}</td>
-        <td>${String(r.Tanggal || '').substring(0, 10)}</td>
-        <td><strong>${r.Kelas}</strong><br><small>${r.ID_Mapel}</small></td>
-        <td>${r.Jam_Ke}</td>
-        <td style="text-align:left; white-space:normal;">${r.Tujuan_Pembelajaran}</td>
-        <td style="text-align:left; white-space:normal;">${r.Materi_Kegiatan}</td>
-        <td style="white-space:normal;">${r.Penilaian_Asesmen || '-'}</td>
-        <td style="white-space:normal;">${r.Keterangan || '-'}</td>
-        <td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Log_Agenda', ${r._rowIndex})"><i class="fa-solid fa-trash"></i></button></td>
-      </tr>`).join('');
+      tbody.innerHTML = rows.map((r, i) => {
+        const materiVal = r.Materi || r.Materi_Kegiatan || '-';
+        const asesmenVal = r.Asesmen || r.Penilaian_Asesmen || '-';
+        return `<tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(String(r.Tanggal || '').substring(0, 10))}</td>
+          <td><strong>${escapeHtml(r.Kelas)}</strong><br><small>${escapeHtml(r.ID_Mapel)}</small></td>
+          <td>${escapeHtml(r.Jam_Ke)}</td>
+          <td style="text-align:left; white-space:normal;">${escapeHtml(r.Tujuan_Pembelajaran)}</td>
+          <td style="text-align:left; white-space:normal;">${escapeHtml(materiVal)}</td>
+          <td style="white-space:normal;">${escapeHtml(asesmenVal)}</td>
+          <td style="white-space:normal;">${escapeHtml(r.Keterangan || '-')}</td>
+          <td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Log_Agenda', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>`;
+      }).join('');
     }
 
     async function submitProta(e) {
@@ -3726,6 +3448,7 @@
     }
 
     async function hapusPerangkat(sheetName, rowIndex) {
+      if (!rowIndex) return alert('Nomor baris tidak ditemukan.');
       if (!confirm('Hapus baris data ini?')) return;
       try {
         await postToDrive({ action: 'hapusMasterRow', sheetName, rowIndex });
