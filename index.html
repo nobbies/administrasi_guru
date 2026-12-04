@@ -2258,6 +2258,52 @@
     </div>
   `;
 }
+      } else if (sheetName === 'Log_Agenda') {
+        const item = (PERANGKAT_DATA.agenda || []).find(x => Number(x._rowIndex) === Number(rowIndex));
+        if (!item) return;
+        titleEl.innerText = 'Edit Agenda Mengajar';
+
+        const rawTgl = String(item.Tanggal || '').trim();
+        const normTgl = rawTgl.includes('T') ? rawTgl.split('T')[0] : rawTgl.substring(0, 10);
+        const sem = String(item.Semester || 'Ganjil').trim();
+
+        let kelasOpts = '';
+        MASTER_DATA.kelas.forEach(k => {
+          const namaKls = k.Nama_Kelas || k.ID_Kelas;
+          const sel = String(item.Kelas || '').trim() === String(namaKls).trim() ? 'selected' : '';
+          kelasOpts += `<option value="${escapeAttr(namaKls)}" ${sel}>${escapeHtml(namaKls)}</option>`;
+        });
+
+        let mapelOpts = '';
+        MASTER_DATA.mapel.forEach(m => {
+          const idM = m.ID_Mapel;
+          const nmM = m.Nama_Mapel ? `${m.ID_Mapel} - ${m.Nama_Mapel}` : idM;
+          const sel = String(item.ID_Mapel || '').trim() === String(idM).trim() ? 'selected' : '';
+          mapelOpts += `<option value="${escapeAttr(idM)}" ${sel}>${escapeHtml(nmM)}</option>`;
+        });
+
+        const materiVal = item.Materi || item.Materi_Kegiatan || '';
+        const asesmenVal = item.Asesmen || item.Penilaian_Asesmen || '';
+
+        fieldsEl.innerHTML = `
+          <div><label>Tanggal</label><input type="date" id="edit-agd-tanggal" value="${escapeAttr(normTgl)}" required></div>
+          <div><label>Tahun Ajaran</label><input type="text" id="edit-agd-ta" value="${escapeAttr(item.Tahun_Ajaran || '2026/2027')}" required></div>
+          <div>
+            <label>Semester</label>
+            <select id="edit-agd-semester" required>
+              <option value="Ganjil" ${sem === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
+              <option value="Genap" ${sem === 'Genap' ? 'selected' : ''}>Genap</option>
+            </select>
+          </div>
+          <div><label>Kelas</label><select id="edit-agd-kelas" required>${kelasOpts}</select></div>
+          <div><label>Mata Pelajaran</label><select id="edit-agd-mapel" required>${mapelOpts}</select></div>
+          <div><label>Jam Ke / Pertemuan Ke</label><input type="text" id="edit-agd-jam" value="${escapeAttr(item.Jam_Ke || '')}" required></div>
+          <div><label>Tujuan Pembelajaran</label><input type="text" id="edit-agd-tp" value="${escapeAttr(item.Tujuan_Pembelajaran || '')}" required></div>
+          <div><label>Ringkasan Materi & Kegiatan Inti</label><input type="text" id="edit-agd-materi" value="${escapeAttr(materiVal)}" required></div>
+          <div><label>Bentuk Penilaian / Asesmen</label><input type="text" id="edit-agd-asesmen" value="${escapeAttr(asesmenVal)}"></div>
+          <div><label>Keterangan / Tindak Lanjut</label><input type="text" id="edit-agd-ket" value="${escapeAttr(item.Keterangan || '')}"></div>
+        `;
+      }
 
       document.getElementById('modal-edit-master').classList.remove('hidden');
     }
@@ -2321,6 +2367,20 @@
           jp: document.getElementById('edit-prm-jp').value,
           tp: document.getElementById('edit-prm-tp').value.trim(),
           bulanMinggu: weeks.join(',')
+        };
+      } else if (sheetName === 'Log_Agenda') {
+        record = {
+          tanggal: document.getElementById('edit-agd-tanggal').value,
+          tahunAjaran: document.getElementById('edit-agd-ta').value.trim(),
+          semester: document.getElementById('edit-agd-semester').value,
+          kelas: document.getElementById('edit-agd-kelas').value,
+          idMapel: document.getElementById('edit-agd-mapel').value,
+          jamKe: document.getElementById('edit-agd-jam').value.trim(),
+          pertemuanKe: '',
+          tp: document.getElementById('edit-agd-tp').value.trim(),
+          materi: document.getElementById('edit-agd-materi').value.trim(),
+          asesmen: document.getElementById('edit-agd-asesmen').value.trim(),
+          keterangan: document.getElementById('edit-agd-ket').value.trim()
         };
       }
 
@@ -3482,7 +3542,12 @@
           <td style="text-align:left; white-space:normal;">${escapeHtml(materiVal)}</td>
           <td style="white-space:normal;">${escapeHtml(asesmenVal)}</td>
           <td style="white-space:normal;">${escapeHtml(r.Keterangan || '-')}</td>
-          <td class="no-print"><button class="btn-del" onclick="hapusPerangkat('Log_Agenda', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button></td>
+          <td class="no-print">
+            <div class="action-btns">
+              <button class="btn-edit" title="Edit Agenda" onclick="openEditModal('Log_Agenda', ${Number(r._rowIndex)})"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn-del" title="Hapus Agenda" onclick="hapusPerangkat('Log_Agenda', ${Number(r._rowIndex)})"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
         </tr>`;
       }).join('');
     }
