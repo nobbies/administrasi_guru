@@ -3522,6 +3522,18 @@
       dl.innerHTML = list.map(p => `<option value="${escapeAttr(p.Tujuan_Pembelajaran)}">`).join('');
     }
 
+    function normalizeAgendaDate(rawVal) {
+      if (!rawVal) return '';
+      const str = String(rawVal).trim();
+      const isoMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      return str.substring(0, 10);
+    }
+
     function renderAgendaTable() {
       const tbody = document.getElementById('tbody-agenda');
       const rows = (PERANGKAT_DATA.agenda || []).slice().sort((a, b) => {
@@ -3537,9 +3549,10 @@
       tbody.innerHTML = rows.map((r, i) => {
         const materiVal = r.Materi || r.Materi_Kegiatan || '-';
         const asesmenVal = r.Asesmen || r.Penilaian_Asesmen || '-';
+        const tglTampil = normalizeAgendaDate(r.Tanggal);
         return `<tr>
           <td>${i + 1}</td>
-          <td>${escapeHtml(String(r.Tanggal || '').substring(0, 10))}</td>
+          <td>${escapeHtml(tglTampil)}</td>
           <td><strong>${escapeHtml(r.Kelas)}</strong><br><small>${escapeHtml(r.ID_Mapel)}</small></td>
           <td>${escapeHtml(r.Jam_Ke)}</td>
           <td style="text-align:left; white-space:normal;">${escapeHtml(r.Tujuan_Pembelajaran)}</td>
