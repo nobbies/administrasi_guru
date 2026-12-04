@@ -3524,7 +3524,12 @@
 
     function renderAgendaTable() {
       const tbody = document.getElementById('tbody-agenda');
-      const rows = (PERANGKAT_DATA.agenda || []).slice().reverse();
+      const rows = (PERANGKAT_DATA.agenda || []).slice().sort((a, b) => {
+        const tglA = normalizeAgendaDate(a.Tanggal);
+        const tglB = normalizeAgendaDate(b.Tanggal);
+        if (tglA !== tglB) return tglA.localeCompare(tglB);
+        return (Number(a._rowIndex) || 0) - (Number(b._rowIndex) || 0);
+      });
       if (rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">Belum ada data agenda mengajar.</td></tr>`;
         return;
