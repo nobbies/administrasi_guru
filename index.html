@@ -544,6 +544,18 @@
       </div>
 
       <div class="card">
+        <div class="section-title"><i class="fa-solid fa-calendar-day" style="color:var(--primary);"></i> Jadwal Mengajar Hari Ini (<span id="hari-ini-label"></span>)</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Jam Ke</th><th>Kelas</th><th>Mata Pelajaran</th><th>Aksi Cepat</th></tr></thead>
+            <tbody id="tbody-jadwal-hari-ini">
+              <tr><td colspan="4" style="text-align:center; color:var(--muted);">Memuat jadwal...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="section-title"><i class="fa-solid fa-chart-pie" style="color:var(--hadir);"></i> Persentase Kehadiran per Kelas</div>
         <div id="dashboard-kehadiran-container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
           <p style="color:var(--muted); font-size:13px;">Memuat statistik kehadiran...</p>
@@ -586,17 +598,6 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-title"><i class="fa-solid fa-calendar-day" style="color:var(--primary);"></i> Jadwal Mengajar Hari Ini (<span id="hari-ini-label"></span>)</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Jam Ke</th><th>Kelas</th><th>Mata Pelajaran</th><th>Aksi Cepat</th></tr></thead>
-            <tbody id="tbody-jadwal-hari-ini">
-              <tr><td colspan="4" style="text-align:center; color:var(--muted);">Memuat jadwal...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
     <!-- MODUL 2: PRESENSI VISUAL -->
@@ -635,7 +636,14 @@
             <div><label>Siswa Hadir (Otomatis dari Presensi)</label><input type="number" id="jrn-hadir" value="0" min="0" required></div>
             <div><label>Siswa Absen (S/I/A)</label><input type="number" id="jrn-absen" value="0" min="0" required></div>
           </div>
-          <div style="margin-bottom:12px;"><label>Materi Pokok / Tujuan Pembelajaran</label><input type="text" id="jrn-materi" placeholder="Tuliskan materi yang diajarkan hari ini..." required></div>
+          <div style="margin-bottom:12px;">
+            <label>Materi Pokok / Tujuan Pembelajaran</label>
+            <select id="jrn-agenda-pick" onchange="pilihMateriDariAgenda()" style="margin-bottom:8px;">
+              <option value="">-- Ambil dari Agenda Mengajar (opsional) --</option>
+            </select>
+            <input type="text" id="jrn-materi" placeholder="Atau tuliskan manual materi yang diajarkan hari ini..." required>
+            <div id="jrn-agenda-hint" style="font-size:11px; color:var(--muted); margin-top:4px;">Pilih kelas &amp; mapel dulu agar daftar agenda tersaring. Teks hasil pilihan tetap bisa diedit.</div>
+          </div>
           <div style="margin-bottom:16px;"><label>Catatan Kendala & Refleksi KBM</label><textarea id="jrn-catatan" rows="3" placeholder="Catatan kejadian khusus atau tindak lanjut..."></textarea></div>
           <button type="submit" id="btn-simpan-jurnal" class="btn btn-success" style="width:100%;">SIMPAN JURNAL MENGAJAR</button>
         </form>
@@ -809,7 +817,13 @@
                 <option value="Genap">Genap</option>
               </select>
             </div>
-            <div><label>Kelas</label><select id="agd-kelas" required></select></div>
+            <div>
+              <label>Kelas</label>
+              <select id="agd-kelas" required></select>
+              <div id="agd-extra-kelas"></div>
+              <button type="button" class="btn" onclick="tambahKelasAgenda()" style="margin-top:8px; padding:6px 12px; font-size:12px; background:#0284c7;"><i class="fa-solid fa-plus"></i> Tambah Kelas</button>
+              <div style="font-size:11px; color:var(--muted); margin-top:4px;">Untuk mengajar lebih dari 1 kelas pada hari &amp; mapel yang sama.</div>
+            </div>
             <div><label>Mata Pelajaran</label><select id="agd-mapel" onchange="fillTpFromProta()" required></select></div>
             <div><label>Jam Ke / Pertemuan Ke</label><input type="text" id="agd-jam" placeholder="Contoh: Jam 1-4 / Pert. 3" required></div>
           </div>
@@ -1171,7 +1185,16 @@
         <div class="form-grid">
           <div><label>Filter Kelas</label><select id="lapjrn-kelas"><option value="">Semua Kelas</option></select></div>
           <div><label>Filter Mata Pelajaran</label><select id="lapjrn-mapel"><option value="">Semua Mapel</option></select></div>
-          <div><label>Filter Bulan</label><input type="month" id="lapjrn-bulan"></div>
+          <div><label>Tahun Ajaran</label><input type="text" id="lapjrn-ta" placeholder="2026/2027" onchange="updateLapJurnalBulanOptions()"></div>
+          <div>
+            <label>Filter Semester</label>
+            <select id="lapjrn-semester" onchange="updateLapJurnalBulanOptions()">
+              <option value="Ganjil">Ganjil (Jul - Des)</option>
+              <option value="Genap">Genap (Jan - Jun)</option>
+              <option value="">Semua Semester</option>
+            </select>
+          </div>
+          <div><label>Filter Bulan</label><select id="lapjrn-bulan"></select></div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn" style="background:#ea580c;" onclick="loadLaporanJurnal()"><i class="fa-solid fa-magnifying-glass"></i> Tampilkan Jurnal</button>
@@ -1292,6 +1315,30 @@
             </div>
           </label>
 
+                    <label style="display:flex; align-items:flex-start; gap:10px; text-transform:none; font-weight:600; color:var(--text); margin-bottom:10px; cursor:pointer;">
+            <input type="checkbox" class="wipe-chk" value="Master_Prota" style="width:18px; height:18px; margin-top:2px;">
+            <div>
+              <strong>Program Tahunan (Prota) (<code>Master_Prota</code>)</strong>
+              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh data Prota (Elemen CP, Tujuan Pembelajaran, alokasi JP).</div>
+            </div>
+          </label>
+
+          <label style="display:flex; align-items:flex-start; gap:10px; text-transform:none; font-weight:600; color:var(--text); margin-bottom:10px; cursor:pointer;">
+            <input type="checkbox" class="wipe-chk" value="Master_Promes" style="width:18px; height:18px; margin-top:2px;">
+            <div>
+              <strong>Program Semester (Promes) (<code>Master_Promes</code>)</strong>
+              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh data Promes beserta distribusi minggu pelaksanaan.</div>
+            </div>
+          </label>
+
+          <label style="display:flex; align-items:flex-start; gap:10px; text-transform:none; font-weight:600; color:var(--text); margin-bottom:10px; cursor:pointer;">
+            <input type="checkbox" class="wipe-chk" value="Log_Agenda" style="width:18px; height:18px; margin-top:2px;">
+            <div>
+              <strong>Agenda Mengajar (<code>Log_Agenda</code>)</strong>
+              <div style="font-size:11px; color:var(--muted);">Menghapus seluruh riwayat agenda mengajar guru.</div>
+            </div>
+          </label>
+
           <hr style="border:none; border-top:1px dashed #cbd5e1; margin:12px 0;">
 
           <label style="display:flex; align-items:flex-start; gap:10px; text-transform:none; font-weight:600; color:#dc2626; margin-top:10px; cursor:pointer;">
@@ -1392,6 +1439,9 @@
             <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Kelas" checked style="width:17px; height:17px;"> Master Kelas</label>
             <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Mapel" checked style="width:17px; height:17px;"> Master Mapel</label>
             <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Alumni" checked style="width:17px; height:17px;"> Master Alumni</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Prota" checked style="width:17px; height:17px;"> Master Prota</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Master_Promes" checked style="width:17px; height:17px;"> Master Promes</label>
+            <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:600; color:var(--text); cursor:pointer;"><input type="checkbox" class="restore-chk" value="Log_Agenda" checked style="width:17px; height:17px;"> Log Agenda Mengajar</label>
           </div>
 
           <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-weight:700; color:#0369a1; margin-bottom:0; cursor:pointer;">
@@ -1479,7 +1529,6 @@
     document.getElementById('pres-tanggal').value = todayISO;
     document.getElementById('jrn-tanggal').value = todayISO;
     document.getElementById('agd-tanggal').value = todayISO;
-    document.getElementById('lapjrn-bulan').value = todayISO.substring(0, 7);
     document.getElementById('hari-ini-label').innerText = namaHari;
 
     function escapeHtml(val) {
@@ -2050,7 +2099,7 @@
             <tr>
               <td>${idx + 1}</td>
               <td><strong>${escapeHtml(j.Hari || '-')}</strong></td>
-              <td>Jam ke-${escapeHtml(j.Jam_Ke || '-')}</td>
+              <td>Jam ke-${escapeHtml(formatJamKe(j.Jam_Ke))}</td>
               <td>${escapeHtml(j.Kelas || '-')}</td>
               <td>${escapeHtml(j.ID_Mapel || '-')}</td>
               <td>
@@ -2158,7 +2207,7 @@
 
         fieldsEl.innerHTML = `
           <div><label>Hari</label><select id="edit-jdw-hari" required>${hariOpts}</select></div>
-          <div><label>Jam Pelajaran Ke-</label><input type="text" id="edit-jdw-jam" value="${escapeAttr(item.Jam_Ke)}" required></div>
+          <div><label>Jam Pelajaran Ke-</label><input type="text" id="edit-jdw-jam" value="${escapeAttr(formatJamKe(item.Jam_Ke, ''))}" required></div>
           <div><label>Kelas</label><select id="edit-jdw-kelas" required>${kelasOpts}</select></div>
           <div><label>Mata Pelajaran</label><select id="edit-jdw-mapel" required>${mapelOpts}</select></div>
         `;
@@ -2296,7 +2345,7 @@
           </div>
           <div><label>Kelas</label><select id="edit-agd-kelas" required>${kelasOpts}</select></div>
           <div><label>Mata Pelajaran</label><select id="edit-agd-mapel" required>${mapelOpts}</select></div>
-          <div><label>Jam Ke / Pertemuan Ke</label><input type="text" id="edit-agd-jam" value="${escapeAttr(item.Jam_Ke || '')}" required></div>
+          <div><label>Jam Ke / Pertemuan Ke</label><input type="text" id="edit-agd-jam" value="${escapeAttr(formatJamKe(item.Jam_Ke, ''))}" required></div>
           <div><label>Tujuan Pembelajaran</label><input type="text" id="edit-agd-tp" value="${escapeAttr(item.Tujuan_Pembelajaran || '')}" required></div>
           <div><label>Ringkasan Materi & Kegiatan Inti</label><input type="text" id="edit-agd-materi" value="${escapeAttr(materiVal)}" required></div>
           <div><label>Bentuk Penilaian / Asesmen</label><input type="text" id="edit-agd-asesmen" value="${escapeAttr(asesmenVal)}"></div>
@@ -2342,7 +2391,7 @@
       } else if (sheetName === 'Master_Jadwal') {
         record = {
           hari: document.getElementById('edit-jdw-hari').value,
-          jamKe: document.getElementById('edit-jdw-jam').value.trim(),
+          jamKe: normalizeJamInput(document.getElementById('edit-jdw-jam').value),
           kelas: document.getElementById('edit-jdw-kelas').value,
           idMapel: document.getElementById('edit-jdw-mapel').value
         };
@@ -2374,7 +2423,7 @@
           semester: document.getElementById('edit-agd-semester').value,
           kelas: document.getElementById('edit-agd-kelas').value,
           idMapel: document.getElementById('edit-agd-mapel').value,
-          jamKe: document.getElementById('edit-agd-jam').value.trim(),
+          jamKe: normalizeJamInput(document.getElementById('edit-agd-jam').value),
           pertemuanKe: '',
           tp: document.getElementById('edit-agd-tp').value.trim(),
           materi: document.getElementById('edit-agd-materi').value.trim(),
@@ -2500,7 +2549,7 @@
           action: 'tambahMasterJadwal',
           record: {
             hari: document.getElementById('mst-jdw-hari').value,
-            jamKe: document.getElementById('mst-jdw-jam').value.trim(),
+            jamKe: normalizeJamInput(document.getElementById('mst-jdw-jam').value),
             kelas: document.getElementById('mst-jdw-kelas').value,
             idMapel: document.getElementById('mst-jdw-mapel').value
           }
@@ -2622,7 +2671,7 @@
       jadwalToday.forEach(j => {
         tbody.innerHTML += `
           <tr>
-            <td><strong>Jam ke-${escapeHtml(j.Jam_Ke)}</strong></td>
+            <td><strong>Jam ke-${escapeHtml(formatJamKe(j.Jam_Ke))}</strong></td>
             <td>${escapeHtml(j.Kelas)}</td>
             <td>${escapeHtml(j.ID_Mapel)}</td>
             <td><button class="btn" style="padding:6px 12px; font-size:12px;" onclick="quickPresensi('${escapeAttr(j.Kelas)}', '${escapeAttr(j.ID_Mapel)}')">Isi Presensi</button></td>
@@ -2734,7 +2783,45 @@
       }
     }
 
+    let JURNAL_AGENDA_LIST = [];
+
+    function renderJurnalAgendaOptions() {
+      const sel = document.getElementById('jrn-agenda-pick');
+      if (!sel) return;
+      const kelas = document.getElementById('jrn-kelas').value;
+      const mapel = document.getElementById('jrn-mapel').value;
+      JURNAL_AGENDA_LIST = (PERANGKAT_DATA.agenda || [])
+        .filter(a => (!kelas || a.Kelas === kelas) && (!mapel || a.ID_Mapel === mapel))
+        .sort((a, b) => {
+          const ta = normalizeAgendaDate(a.Tanggal), tb = normalizeAgendaDate(b.Tanggal);
+          if (ta !== tb) return ta.localeCompare(tb);
+          return (Number(a._rowIndex) || 0) - (Number(b._rowIndex) || 0);
+        });
+      let html = `<option value="">-- Ambil dari Agenda Mengajar (opsional) --</option>`;
+      JURNAL_AGENDA_LIST.forEach((a, i) => {
+        let tp = String(a.Tujuan_Pembelajaran || a.Materi || a.Materi_Kegiatan || '-');
+        if (tp.length > 90) tp = tp.substring(0, 90) + '…';
+        html += `<option value="${i}">${escapeHtml(normalizeAgendaDate(a.Tanggal))} | ${escapeHtml(a.Kelas || '')} | ${escapeHtml(tp)}</option>`;
+      });
+      sel.innerHTML = html;
+      const hint = document.getElementById('jrn-agenda-hint');
+      if (hint) hint.innerText = JURNAL_AGENDA_LIST.length
+        ? `${JURNAL_AGENDA_LIST.length} agenda tersedia (urut dari tanggal terlama ke terbaru). Teks hasil pilihan tetap bisa diedit.`
+        : 'Belum ada agenda untuk kelas & mapel ini. Silakan ketik materi secara manual.';
+    }
+
+    function pilihMateriDariAgenda() {
+      const idx = document.getElementById('jrn-agenda-pick').value;
+      if (idx === '') return;
+      const a = JURNAL_AGENDA_LIST[Number(idx)];
+      if (!a) return;
+      document.getElementById('jrn-materi').value = a.Tujuan_Pembelajaran || a.Materi || a.Materi_Kegiatan || '';
+      const jamEl = document.getElementById('jrn-jam');
+      if (!jamEl.value.trim() && a.Jam_Ke) jamEl.value = formatJamKe(a.Jam_Ke, '');
+    }
+
     function autoFillKehadiranJurnal() {
+      renderJurnalAgendaOptions();
       const kelas = document.getElementById('jrn-kelas').value;
       const mapel = document.getElementById('jrn-mapel').value;
       const key = kelas + '_' + mapel;
@@ -2754,7 +2841,7 @@
         tanggal: document.getElementById('jrn-tanggal').value,
         kelas: document.getElementById('jrn-kelas').value,
         mapel: document.getElementById('jrn-mapel').value,
-        jamKe: document.getElementById('jrn-jam').value,
+        jamKe: normalizeJamInput(document.getElementById('jrn-jam').value),
         hadir: document.getElementById('jrn-hadir').value,
         absen: document.getElementById('jrn-absen').value,
         materi: document.getElementById('jrn-materi').value,
@@ -2766,6 +2853,7 @@
         alert('Jurnal Mengajar KBM berhasil disimpan ke Google Drive!');
         document.getElementById('jrn-materi').value = '';
         document.getElementById('jrn-catatan').value = '';
+        document.getElementById('jrn-agenda-pick').value = '';
       } catch (e) {
         alert('Gagal menyimpan jurnal: ' + e.message);
       } finally {
@@ -2920,11 +3008,50 @@
       }
     }
 
+    const NAMA_BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    function parseTahunAjaran(ta) {
+      const m = String(ta || '').match(/(\d{4})\s*[\/\-]\s*(\d{4})/);
+      if (m) return [Number(m[1]), Number(m[2])];
+      const y = Number((String(ta || '').match(/\d{4}/) || [now.getFullYear()])[0]);
+      return [y, y + 1];
+    }
+
+    function getBulanSemester(sem, ta) {
+      const [y1, y2] = parseTahunAjaran(ta);
+      const mk = (m, y) => ({ v: `${y}-${String(m).padStart(2, '0')}`, l: `${NAMA_BULAN_ID[m - 1]} ${y}` });
+      const ganjil = [7, 8, 9, 10, 11, 12].map(m => mk(m, y1));
+      const genap = [1, 2, 3, 4, 5, 6].map(m => mk(m, y2));
+      if (sem === 'Ganjil') return ganjil;
+      if (sem === 'Genap') return genap;
+      return ganjil.concat(genap);
+    }
+
+    function updateLapJurnalBulanOptions(preselect) {
+      const sel = document.getElementById('lapjrn-bulan');
+      const prev = preselect || sel.value;
+      const list = getBulanSemester(document.getElementById('lapjrn-semester').value, document.getElementById('lapjrn-ta').value);
+      sel.innerHTML = `<option value="">Semua Bulan</option>` + list.map(b => `<option value="${b.v}">${b.l}</option>`).join('');
+      if (prev && list.some(b => b.v === prev)) sel.value = prev;
+    }
+
+    function initLapJurnalFilter() {
+      const m = now.getMonth() + 1, y = now.getFullYear();
+      const startYear = m >= 7 ? y : y - 1;
+      document.getElementById('lapjrn-ta').value = `${startYear}/${startYear + 1}`;
+      document.getElementById('lapjrn-semester').value = m >= 7 ? 'Ganjil' : 'Genap';
+      updateLapJurnalBulanOptions(todayISO.substring(0, 7));
+    }
+
     async function loadLaporanJurnal() {
       const kelas = document.getElementById('lapjrn-kelas').value;
       const mapel = document.getElementById('lapjrn-mapel').value;
       const bulan = document.getElementById('lapjrn-bulan').value;
+      const sem = document.getElementById('lapjrn-semester').value;
+      const ta = document.getElementById('lapjrn-ta').value.trim();
       const tbody = document.getElementById('tbody-lap-jurnal');
+      const bulanSemester = getBulanSemester(sem, ta);
+      const allowed = new Set(bulanSemester.map(b => b.v));
 
       tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat laporan jurnal dari Google Drive...</td></tr>`;
 
@@ -2934,10 +3061,20 @@
           redirect: 'follow'
         });
         const data = await res.json();
-        const rows = (data.rows || []).sort((a, b) => String(b.Tanggal).localeCompare(String(a.Tanggal)));
+        const jamStart = v => { const mm = formatJamKe(v, '').match(/\d+/); return mm ? Number(mm[0]) : 0; };
+        const rows = (data.rows || [])
+          .filter(r => allowed.has(normalizeAgendaDate(r.Tanggal).substring(0, 7)) && (!bulan || normalizeAgendaDate(r.Tanggal).substring(0, 7) === bulan))
+          .sort((a, b) => {
+            const da = normalizeAgendaDate(a.Tanggal), db = normalizeAgendaDate(b.Tanggal);
+            if (da !== db) return da.localeCompare(db);
+            const dj = jamStart(a.Jam_Ke) - jamStart(b.Jam_Ke);
+            if (dj !== 0) return dj;
+            return String(a.Kelas || '').localeCompare(String(b.Kelas || ''));
+          });
 
+        const bulanLabel = bulan ? (bulanSemester.find(b => b.v === bulan) || { l: bulan }).l : 'Semua Bulan';
         document.getElementById('lapjrn-header-info').style.display = 'block';
-        document.getElementById('lbl-lapjrn-info').innerText = `${kelas || 'Semua Kelas'} | ${mapel || 'Semua Mapel'} | Bulan: ${bulan || 'Semua'}`;
+        document.getElementById('lbl-lapjrn-info').innerText = `${kelas || 'Semua Kelas'} | ${mapel || 'Semua Mapel'} | ${sem ? 'Semester ' + sem : 'Semua Semester'} ${ta} | ${bulanLabel}`;
 
         if (rows.length === 0) {
           tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:20px;">Belum ada catatan jurnal mengajar pada filter tersebut.</td></tr>`;
@@ -2949,10 +3086,10 @@
           tbody.innerHTML += `
             <tr>
               <td>${idx + 1}</td>
-              <td><strong>${escapeHtml(r.Tanggal || '-')}</strong></td>
+              <td><strong>${escapeHtml(normalizeAgendaDate(r.Tanggal) || '-')}</strong></td>
               <td>${escapeHtml(r.Kelas || '-')}</td>
               <td>${escapeHtml(r.ID_Mapel || '-')}</td>
-              <td>${escapeHtml(r.Jam_Ke || '-')}</td>
+              <td>${escapeHtml(formatJamKe(r.Jam_Ke))}</td>
               <td style="text-align:left; padding-left:8px; white-space:normal;">${escapeHtml(r.Materi_Pokok || '-')}</td>
               <td><span style="color:#15803d; font-weight:700;">${Number(r.Hadir) || 0}</span> / <span style="color:#dc2626; font-weight:700;">${Number(r.Absen) || 0}</span></td>
               <td style="text-align:left; padding-left:8px; white-space:normal; color:#475569;">${escapeHtml(r.Catatan_KBM || '-')}</td>
@@ -3432,6 +3569,7 @@
           renderPromesMatrix();
           renderAgendaTable();
           fillTpFromProta();
+          renderJurnalAgendaOptions();
         } else {
           console.warn('getPerangkatAjar:', data.message);
         }
@@ -3522,6 +3660,26 @@
       dl.innerHTML = list.map(p => `<option value="${escapeAttr(p.Tujuan_Pembelajaran)}">`).join('');
     }
 
+    // Google Sheets sering mengubah "4-7" / "8-11" menjadi tanggal (ISO). Kembalikan ke format "4 - 7".
+    function formatJamKe(v, empty = '-') {
+      if (v === null || v === undefined || String(v).trim() === '') return empty;
+      const str = String(v).trim();
+      const m = str.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (m) {
+        const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+        if (+m[4] > 12) d.setUTCDate(d.getUTCDate() + 1); // zona waktu sheet di timur UTC
+        return (d.getUTCMonth() + 1) + ' - ' + d.getUTCDate();
+      }
+      return str;
+    }
+
+    // Cegah Sheets menganggap "1-4" sebagai tanggal saat disimpan
+    function normalizeJamInput(v) {
+      const str = String(v || '').trim();
+      const m = str.match(/^(\d{1,2})\s*[-–—]\s*(\d{1,2})$/);
+      return m ? `${m[1]} - ${m[2]}` : str;
+    }
+
     function normalizeAgendaDate(rawVal) {
       if (!rawVal) return '';
       const str = String(rawVal).trim();
@@ -3554,7 +3712,7 @@
           <td>${i + 1}</td>
           <td>${escapeHtml(tglTampil)}</td>
           <td><strong>${escapeHtml(r.Kelas)}</strong><br><small>${escapeHtml(r.ID_Mapel)}</small></td>
-          <td>${escapeHtml(r.Jam_Ke)}</td>
+          <td>${escapeHtml(formatJamKe(r.Jam_Ke))}</td>
           <td style="text-align:left; white-space:normal;">${escapeHtml(r.Tujuan_Pembelajaran)}</td>
           <td style="text-align:left; white-space:normal;">${escapeHtml(materiVal)}</td>
           <td style="white-space:normal;">${escapeHtml(asesmenVal)}</td>
@@ -3630,31 +3788,58 @@
       }
     }
 
+    function tambahKelasAgenda() {
+      const wrap = document.getElementById('agd-extra-kelas');
+      const opts = `<option value="" selected disabled>Pilih Kelas...</option>` + (MASTER_DATA.kelas || []).map(k => {
+        const nama = k.Nama_Kelas || k.ID_Kelas;
+        return nama ? `<option value="${escapeAttr(nama)}">${escapeHtml(nama)}</option>` : '';
+      }).join('');
+      const row = document.createElement('div');
+      row.className = 'agd-extra-row';
+      row.style.cssText = 'display:flex; gap:6px; margin-top:8px; align-items:center;';
+      row.innerHTML = `
+        <select class="agd-extra-kelas-sel" style="flex:1; min-width:0;">${opts}</select>
+        <input type="text" class="agd-extra-jam" placeholder="Jam (opsional)" style="width:110px;">
+        <button type="button" class="btn-del" title="Hapus kelas ini" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
+      wrap.appendChild(row);
+    }
+
     async function submitAgenda(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-simpan-agenda');
       btn.disabled = true;
       btn.innerText = 'MENYIMPAN...';
       try {
-        await postToDrive({
-          action: 'simpanAgenda',
-          record: {
-            tanggal: document.getElementById('agd-tanggal').value,
-            tahunAjaran: document.getElementById('agd-ta').value.trim(),
-            semester: document.getElementById('agd-semester').value,
-            kelas: document.getElementById('agd-kelas').value,
-            idMapel: document.getElementById('agd-mapel').value,
-            jamKe: document.getElementById('agd-jam').value.trim(),
-            pertemuanKe: '',
-            tp: document.getElementById('agd-tp').value.trim(),
-            materi: document.getElementById('agd-materi').value.trim(),
-            asesmen: document.getElementById('agd-asesmen').value.trim(),
-            keterangan: document.getElementById('agd-ket').value.trim()
-          }
+        const jamUtama = normalizeJamInput(document.getElementById('agd-jam').value);
+        const daftarKelas = [{ kelas: document.getElementById('agd-kelas').value, jam: jamUtama }];
+        document.querySelectorAll('#agd-extra-kelas .agd-extra-row').forEach(row => {
+          const k = row.querySelector('.agd-extra-kelas-sel').value;
+          const j = normalizeJamInput(row.querySelector('.agd-extra-jam').value);
+          if (k && !daftarKelas.some(x => x.kelas === k)) daftarKelas.push({ kelas: k, jam: j || jamUtama });
         });
+
+        for (const item of daftarKelas) {
+          await postToDrive({
+            action: 'simpanAgenda',
+            record: {
+              tanggal: document.getElementById('agd-tanggal').value,
+              tahunAjaran: document.getElementById('agd-ta').value.trim(),
+              semester: document.getElementById('agd-semester').value,
+              kelas: item.kelas,
+              idMapel: document.getElementById('agd-mapel').value,
+              jamKe: item.jam,
+              pertemuanKe: '',
+              tp: document.getElementById('agd-tp').value.trim(),
+              materi: document.getElementById('agd-materi').value.trim(),
+              asesmen: document.getElementById('agd-asesmen').value.trim(),
+              keterangan: document.getElementById('agd-ket').value.trim()
+            }
+          });
+        }
         document.getElementById('agd-materi').value = '';
+        document.getElementById('agd-extra-kelas').innerHTML = '';
         await loadPerangkatAjar();
-        alert('Agenda Mengajar berhasil disimpan!');
+        alert(`Agenda Mengajar berhasil disimpan untuk ${daftarKelas.length} kelas (${daftarKelas.map(x => x.kelas).join(', ')})!`);
       } catch (err) {
         alert('Gagal menyimpan Agenda: ' + err.message);
       } finally {
@@ -3673,6 +3858,8 @@
         alert('Gagal menghapus data: ' + err.message);
       }
     }
+
+    initLapJurnalFilter();
   </script>
 </body>
 </html>
