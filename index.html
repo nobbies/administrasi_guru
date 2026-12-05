@@ -2832,12 +2832,18 @@
           if (ta !== tb) return ta.localeCompare(tb);
           return (Number(a._rowIndex) || 0) - (Number(b._rowIndex) || 0);
         });
-      let html = `<option value="">-- Ambil dari Agenda Mengajar (opsional) --</option>`;
+      const potong = (t, n = 90) => { t = String(t || '').trim(); return t.length > n ? t.substring(0, n) + '…' : t; };
+      const getMateri = a => String(a.Materi || a.Materi_Kegiatan || '').trim();
+      const getTp = a => String(a.Tujuan_Pembelajaran || '').trim();
+      const label = (a, t) => `${escapeHtml(normalizeAgendaDate(a.Tanggal))} | ${escapeHtml(a.Kelas || '')} | ${escapeHtml(potong(t))}`;
+      let optMateri = '', optTp = '';
       JURNAL_AGENDA_LIST.forEach((a, i) => {
-        let tp = String(a.Tujuan_Pembelajaran || a.Materi || a.Materi_Kegiatan || '-');
-        if (tp.length > 90) tp = tp.substring(0, 90) + '…';
-        html += `<option value="${i}">${escapeHtml(normalizeAgendaDate(a.Tanggal))} | ${escapeHtml(a.Kelas || '')} | ${escapeHtml(tp)}</option>`;
+        if (getMateri(a)) optMateri += `<option value="m:${i}">${label(a, getMateri(a))}</option>`;
+        if (getTp(a)) optTp += `<option value="t:${i}">${label(a, getTp(a))}</option>`;
       });
+      let html = `<option value="">-- Ambil dari Agenda Mengajar (opsional) --</option>`;
+      if (optMateri) html += `<optgroup label="Materi Pokok (dari Agenda)">${optMateri}</optgroup>`;
+      if (optTp) html += `<optgroup label="Tujuan Pembelajaran (dari Agenda)">${optTp}</optgroup>`;
       sel.innerHTML = html;
       const hint = document.getElementById('jrn-agenda-hint');
       if (hint) hint.innerText = JURNAL_AGENDA_LIST.length
@@ -2848,9 +2854,12 @@
     function pilihMateriDariAgenda() {
       const idx = document.getElementById('jrn-agenda-pick').value;
       if (idx === '') return;
-      const a = JURNAL_AGENDA_LIST[Number(idx)];
+      const [jenis, no] = idx.split(':');
+      const a = JURNAL_AGENDA_LIST[Number(no)];
       if (!a) return;
-      document.getElementById('jrn-materi').value = a.Tujuan_Pembelajaran || a.Materi || a.Materi_Kegiatan || '';
+      document.getElementById('jrn-materi').value = jenis === 'm'
+        ? String(a.Materi || a.Materi_Kegiatan || '').trim()
+        : String(a.Tujuan_Pembelajaran || '').trim();
       const jamEl = document.getElementById('jrn-jam');
       if (!jamEl.value.trim() && a.Jam_Ke) {
         const kls = splitKelas(a.Kelas);
