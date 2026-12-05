@@ -65,6 +65,8 @@
     .modal-card {
       background: white; width: 100%; max-width: 460px; border-radius: 16px;
       padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
       animation: popIn 0.2s ease-out;
     }
     @keyframes popIn {
@@ -75,6 +77,16 @@
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
     }
+    .modal-actions {
+      position: sticky; bottom: -22px; background: white; z-index: 2;
+      margin: 0 -22px -22px; padding: 12px 22px 22px; border-top: 1px solid var(--border);
+    }
+    .kelas-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px; }
+    .kelas-box-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .kelas-box-head label { margin:0; }
+    .kelas-box-head small { font-size:11px; color:var(--muted); }
+    .agd-kelas-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 38px; gap:8px; align-items:center; margin-bottom:8px; }
+    @media (max-width: 520px) { .agd-kelas-row { grid-template-columns:minmax(0,1fr) 38px; } .agd-kelas-row select { grid-column:1 / -1; } }
     .modal-title { font-size: 16px; font-weight: 800; color: var(--navy); }
     .modal-close { background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; }
 
@@ -437,7 +449,7 @@
       </div>
       <form id="form-edit-master" onsubmit="submitEditMaster(event)">
         <div id="modal-edit-fields" style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;"></div>
-        <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <div class="modal-actions" style="display:flex; justify-content:flex-end; gap:10px;">
           <button type="button" class="btn" style="background:#64748b; padding:10px 16px;" onclick="closeEditModal()">Batal</button>
           <button type="submit" id="btn-save-edit" class="btn btn-success" style="padding:10px 18px;">
             <i class="fa-solid fa-check"></i> Simpan Perubahan
@@ -817,15 +829,16 @@
                 <option value="Genap">Genap</option>
               </select>
             </div>
-            <div>
-              <label>Kelas</label>
-              <select id="agd-kelas" required></select>
-              <div id="agd-extra-kelas"></div>
-              <button type="button" class="btn" onclick="tambahKelasAgenda()" style="margin-top:8px; padding:6px 12px; font-size:12px; background:#0284c7;"><i class="fa-solid fa-plus"></i> Tambah Kelas</button>
-              <div style="font-size:11px; color:var(--muted); margin-top:4px;">Untuk mengajar lebih dari 1 kelas pada hari &amp; mapel yang sama.</div>
-            </div>
             <div><label>Mata Pelajaran</label><select id="agd-mapel" onchange="fillTpFromProta()" required></select></div>
-            <div><label>Jam Ke / Pertemuan Ke</label><input type="text" id="agd-jam" placeholder="Contoh: Jam 1-4 / Pert. 3" required></div>
+            <div><label>Pertemuan Ke (opsional)</label><input type="text" id="agd-pert" placeholder="Contoh: 3"></div>
+          </div>
+          <div class="kelas-box">
+            <div class="kelas-box-head">
+              <label>Kelas &amp; Jam Pelajaran</label>
+              <small>Mengajar lebih dari 1 kelas di hari &amp; mapel yang sama? Tambahkan kelas &mdash; tetap tersimpan sebagai 1 agenda.</small>
+            </div>
+            <div id="agd-kelas-list"></div>
+            <button type="button" class="btn" onclick="addKelasRow('agd-kelas-list')" style="padding:6px 12px; font-size:12px; background:#0284c7;"><i class="fa-solid fa-plus"></i> Tambah Kelas</button>
           </div>
           <div class="form-grid">
             <div>
@@ -1800,7 +1813,7 @@
     }
 
     function populateAllDropdowns() {
-      const kelasRequiredIds = ['pres-kelas', 'jrn-kelas', 'nil-kelas', 'rek-kelas', 'lapnil-kelas', 'mst-sws-kelas', 'mst-jdw-kelas', 'promo-kelas-asal', 'promo-kelas-tujuan', 'agd-kelas'];
+      const kelasRequiredIds = ['pres-kelas', 'jrn-kelas', 'nil-kelas', 'rek-kelas', 'lapnil-kelas', 'mst-sws-kelas', 'mst-jdw-kelas', 'promo-kelas-asal', 'promo-kelas-tujuan'];
       const kelasAllIds = ['lapjrn-kelas', 'dash-jarang-kelas', 'filter-mst-siswa-kelas'];
 
       kelasRequiredIds.forEach(id => {
@@ -1837,6 +1850,8 @@
           if (exists) el.value = prev;
         }
       });
+
+      refreshAgendaKelasOptions();
 
       const mapelRequiredIds = ['pres-mapel', 'jrn-mapel', 'nil-mapel', 'rek-mapel', 'lapnil-mapel', 'mst-jdw-mapel', 'prt-mapel', 'prm-mapel', 'agd-mapel'];
       const mapelAllIds = ['lapjrn-mapel'];
@@ -2312,7 +2327,7 @@
         titleEl.innerText = 'Edit Agenda Mengajar';
 
         const rawTgl = String(item.Tanggal || '').trim();
-        const normTgl = rawTgl.includes('T') ? rawTgl.split('T')[0] : rawTgl.substring(0, 10);
+        const normTgl = normalizeAgendaDate(item.Tanggal);
         const sem = String(item.Semester || 'Ganjil').trim();
 
         let kelasOpts = '';
@@ -2343,14 +2358,22 @@
               <option value="Genap" ${sem === 'Genap' ? 'selected' : ''}>Genap</option>
             </select>
           </div>
-          <div><label>Kelas</label><select id="edit-agd-kelas" required>${kelasOpts}</select></div>
           <div><label>Mata Pelajaran</label><select id="edit-agd-mapel" required>${mapelOpts}</select></div>
-          <div><label>Jam Ke / Pertemuan Ke</label><input type="text" id="edit-agd-jam" value="${escapeAttr(formatJamKe(item.Jam_Ke, ''))}" required></div>
+          <div><label>Pertemuan Ke (opsional)</label><input type="text" id="edit-agd-pert" value="${escapeAttr(item.Pertemuan_Ke === undefined || item.Pertemuan_Ke === null ? '' : item.Pertemuan_Ke)}"></div>
+          <div class="kelas-box" style="margin-bottom:0;">
+            <div class="kelas-box-head"><label>Kelas &amp; Jam Pelajaran</label></div>
+            <div id="edit-agd-kelas-list"></div>
+            <button type="button" class="btn" onclick="addKelasRow('edit-agd-kelas-list')" style="padding:6px 12px; font-size:12px; background:#0284c7;"><i class="fa-solid fa-plus"></i> Tambah Kelas</button>
+          </div>
           <div><label>Tujuan Pembelajaran</label><input type="text" id="edit-agd-tp" value="${escapeAttr(item.Tujuan_Pembelajaran || '')}" required></div>
           <div><label>Ringkasan Materi & Kegiatan Inti</label><input type="text" id="edit-agd-materi" value="${escapeAttr(materiVal)}" required></div>
           <div><label>Bentuk Penilaian / Asesmen</label><input type="text" id="edit-agd-asesmen" value="${escapeAttr(asesmenVal)}"></div>
           <div><label>Keterangan / Tindak Lanjut</label><input type="text" id="edit-agd-ket" value="${escapeAttr(item.Keterangan || '')}"></div>
         `;
+        const kelasArr = splitKelas(item.Kelas);
+        const jamArr = String(formatJamKe(item.Jam_Ke, '')).split(',').map(x => x.trim());
+        if (kelasArr.length === 0) addKelasRow('edit-agd-kelas-list', '', jamArr[0] || '');
+        kelasArr.forEach((k, i) => addKelasRow('edit-agd-kelas-list', k, jamArr[i] || (kelasArr.length === 1 ? (jamArr[0] || '') : '')));
       }
 
       document.getElementById('modal-edit-master').classList.remove('hidden');
@@ -2417,14 +2440,16 @@
           bulanMinggu: weeks.join(',')
         };
       } else if (sheetName === 'Log_Agenda') {
+        const rowsKelas = getKelasRows('edit-agd-kelas-list');
+        if (rowsKelas.length === 0) return alert('Pilih minimal satu kelas.');
         record = {
           tanggal: document.getElementById('edit-agd-tanggal').value,
           tahunAjaran: document.getElementById('edit-agd-ta').value.trim(),
           semester: document.getElementById('edit-agd-semester').value,
-          kelas: document.getElementById('edit-agd-kelas').value,
+          kelas: rowsKelas.map(x => x.kelas).join(', '),
           idMapel: document.getElementById('edit-agd-mapel').value,
-          jamKe: normalizeJamInput(document.getElementById('edit-agd-jam').value),
-          pertemuanKe: '',
+          jamKe: rowsKelas.map(x => x.jam).join(', '),
+          pertemuanKe: document.getElementById('edit-agd-pert').value.trim(),
           tp: document.getElementById('edit-agd-tp').value.trim(),
           materi: document.getElementById('edit-agd-materi').value.trim(),
           asesmen: document.getElementById('edit-agd-asesmen').value.trim(),
@@ -2791,7 +2816,7 @@
       const kelas = document.getElementById('jrn-kelas').value;
       const mapel = document.getElementById('jrn-mapel').value;
       JURNAL_AGENDA_LIST = (PERANGKAT_DATA.agenda || [])
-        .filter(a => (!kelas || a.Kelas === kelas) && (!mapel || a.ID_Mapel === mapel))
+        .filter(a => (!kelas || splitKelas(a.Kelas).includes(kelas)) && (!mapel || a.ID_Mapel === mapel))
         .sort((a, b) => {
           const ta = normalizeAgendaDate(a.Tanggal), tb = normalizeAgendaDate(b.Tanggal);
           if (ta !== tb) return ta.localeCompare(tb);
@@ -2817,7 +2842,12 @@
       if (!a) return;
       document.getElementById('jrn-materi').value = a.Tujuan_Pembelajaran || a.Materi || a.Materi_Kegiatan || '';
       const jamEl = document.getElementById('jrn-jam');
-      if (!jamEl.value.trim() && a.Jam_Ke) jamEl.value = formatJamKe(a.Jam_Ke, '');
+      if (!jamEl.value.trim() && a.Jam_Ke) {
+        const kls = splitKelas(a.Kelas);
+        const jams = String(formatJamKe(a.Jam_Ke, '')).split(',').map(x => x.trim());
+        const i = kls.indexOf(document.getElementById('jrn-kelas').value);
+        jamEl.value = (i >= 0 && jams[i]) ? jams[i] : (jams.length === 1 ? jams[0] : '');
+      }
     }
 
     function autoFillKehadiranJurnal() {
@@ -3711,8 +3741,8 @@
         return `<tr>
           <td>${i + 1}</td>
           <td>${escapeHtml(tglTampil)}</td>
-          <td><strong>${escapeHtml(r.Kelas)}</strong><br><small>${escapeHtml(r.ID_Mapel)}</small></td>
-          <td>${escapeHtml(formatJamKe(r.Jam_Ke))}</td>
+          <td><strong>${escapeHtml(r.Kelas)}</strong> / <small>${escapeHtml(r.ID_Mapel)}</small></td>
+          <td>${escapeHtml(formatJamKe(r.Jam_Ke))}${String(r.Pertemuan_Ke ?? '').trim() ? ' / ' + escapeHtml(String(r.Pertemuan_Ke).trim()) : ''}</td>
           <td style="text-align:left; white-space:normal;">${escapeHtml(r.Tujuan_Pembelajaran)}</td>
           <td style="text-align:left; white-space:normal;">${escapeHtml(materiVal)}</td>
           <td style="white-space:normal;">${escapeHtml(asesmenVal)}</td>
@@ -3788,20 +3818,53 @@
       }
     }
 
-    function tambahKelasAgenda() {
-      const wrap = document.getElementById('agd-extra-kelas');
-      const opts = `<option value="" selected disabled>Pilih Kelas...</option>` + (MASTER_DATA.kelas || []).map(k => {
-        const nama = k.Nama_Kelas || k.ID_Kelas;
-        return nama ? `<option value="${escapeAttr(nama)}">${escapeHtml(nama)}</option>` : '';
+    function splitKelas(str) {
+      return String(str || '').split(',').map(x => x.trim()).filter(Boolean);
+    }
+
+    function agdKelasOptions(selected) {
+      return `<option value="" disabled ${selected ? '' : 'selected'}>Pilih Kelas...</option>` + (MASTER_DATA.kelas || []).map(k => {
+        const n = k.Nama_Kelas || k.ID_Kelas;
+        if (!n) return '';
+        return `<option value="${escapeAttr(n)}" ${String(n).trim() === String(selected || '').trim() ? 'selected' : ''}>${escapeHtml(n)}</option>`;
       }).join('');
+    }
+
+    function addKelasRow(containerId, kelas = '', jam = '') {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
       const row = document.createElement('div');
-      row.className = 'agd-extra-row';
-      row.style.cssText = 'display:flex; gap:6px; margin-top:8px; align-items:center;';
+      row.className = 'agd-kelas-row';
       row.innerHTML = `
-        <select class="agd-extra-kelas-sel" style="flex:1; min-width:0;">${opts}</select>
-        <input type="text" class="agd-extra-jam" placeholder="Jam (opsional)" style="width:110px;">
-        <button type="button" class="btn-del" title="Hapus kelas ini" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
+        <select class="agd-row-kelas" required>${agdKelasOptions(kelas)}</select>
+        <input type="text" class="agd-row-jam" placeholder="Jam ke, mis. 4 - 7" value="${escapeAttr(jam)}" required>
+        <button type="button" class="btn-del" title="Hapus kelas ini" onclick="removeKelasRow(this)"><i class="fa-solid fa-xmark"></i></button>`;
       wrap.appendChild(row);
+    }
+
+    function removeKelasRow(btn) {
+      const row = btn.closest('.agd-kelas-row');
+      const wrap = row.parentElement;
+      if (wrap.querySelectorAll('.agd-kelas-row').length > 1) row.remove();
+      else { row.querySelector('.agd-row-kelas').selectedIndex = 0; row.querySelector('.agd-row-jam').value = ''; }
+    }
+
+    function getKelasRows(containerId) {
+      const seen = new Set();
+      const out = [];
+      document.querySelectorAll(`#${containerId} .agd-kelas-row`).forEach(row => {
+        const k = row.querySelector('.agd-row-kelas').value;
+        const j = normalizeJamInput(row.querySelector('.agd-row-jam').value);
+        if (k && !seen.has(k)) { seen.add(k); out.push({ kelas: k, jam: j }); }
+      });
+      return out;
+    }
+
+    function refreshAgendaKelasOptions() {
+      const wrap = document.getElementById('agd-kelas-list');
+      if (!wrap) return;
+      if (!wrap.querySelector('.agd-kelas-row')) { addKelasRow('agd-kelas-list'); return; }
+      wrap.querySelectorAll('.agd-row-kelas').forEach(sel => { sel.innerHTML = agdKelasOptions(sel.value); });
     }
 
     async function submitAgenda(e) {
@@ -3810,36 +3873,30 @@
       btn.disabled = true;
       btn.innerText = 'MENYIMPAN...';
       try {
-        const jamUtama = normalizeJamInput(document.getElementById('agd-jam').value);
-        const daftarKelas = [{ kelas: document.getElementById('agd-kelas').value, jam: jamUtama }];
-        document.querySelectorAll('#agd-extra-kelas .agd-extra-row').forEach(row => {
-          const k = row.querySelector('.agd-extra-kelas-sel').value;
-          const j = normalizeJamInput(row.querySelector('.agd-extra-jam').value);
-          if (k && !daftarKelas.some(x => x.kelas === k)) daftarKelas.push({ kelas: k, jam: j || jamUtama });
+        const rowsKelas = getKelasRows('agd-kelas-list');
+        if (rowsKelas.length === 0) throw new Error('Pilih minimal satu kelas.');
+        await postToDrive({
+          action: 'simpanAgenda',
+          record: {
+            tanggal: document.getElementById('agd-tanggal').value,
+            tahunAjaran: document.getElementById('agd-ta').value.trim(),
+            semester: document.getElementById('agd-semester').value,
+            kelas: rowsKelas.map(x => x.kelas).join(', '),
+            idMapel: document.getElementById('agd-mapel').value,
+            jamKe: rowsKelas.map(x => x.jam).join(', '),
+            pertemuanKe: document.getElementById('agd-pert').value.trim(),
+            tp: document.getElementById('agd-tp').value.trim(),
+            materi: document.getElementById('agd-materi').value.trim(),
+            asesmen: document.getElementById('agd-asesmen').value.trim(),
+            keterangan: document.getElementById('agd-ket').value.trim()
+          }
         });
-
-        for (const item of daftarKelas) {
-          await postToDrive({
-            action: 'simpanAgenda',
-            record: {
-              tanggal: document.getElementById('agd-tanggal').value,
-              tahunAjaran: document.getElementById('agd-ta').value.trim(),
-              semester: document.getElementById('agd-semester').value,
-              kelas: item.kelas,
-              idMapel: document.getElementById('agd-mapel').value,
-              jamKe: item.jam,
-              pertemuanKe: '',
-              tp: document.getElementById('agd-tp').value.trim(),
-              materi: document.getElementById('agd-materi').value.trim(),
-              asesmen: document.getElementById('agd-asesmen').value.trim(),
-              keterangan: document.getElementById('agd-ket').value.trim()
-            }
-          });
-        }
         document.getElementById('agd-materi').value = '';
-        document.getElementById('agd-extra-kelas').innerHTML = '';
+        document.getElementById('agd-pert').value = '';
+        document.getElementById('agd-kelas-list').innerHTML = '';
+        addKelasRow('agd-kelas-list');
         await loadPerangkatAjar();
-        alert(`Agenda Mengajar berhasil disimpan untuk ${daftarKelas.length} kelas (${daftarKelas.map(x => x.kelas).join(', ')})!`);
+        alert('Agenda Mengajar berhasil disimpan!');
       } catch (err) {
         alert('Gagal menyimpan Agenda: ' + err.message);
       } finally {
