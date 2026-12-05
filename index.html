@@ -1250,6 +1250,15 @@
           <div><label>Pilih Kelas (Wajib)</label><select id="lapnil-kelas"><option value="" selected disabled>Pilih...</option></select></div>
           <div><label>Pilih Mata Pelajaran (Wajib)</label><select id="lapnil-mapel"><option value="" selected disabled>Pilih...</option></select></div>
           <div><label>KKTP / KKM (Batas Tuntas)</label><input type="number" id="lapnil-kkm" value="75" min="0" max="100"></div>
+          <div><label>Tahun Ajaran</label><input type="text" id="lapnil-ta" placeholder="2026/2027"></div>
+          <div>
+            <label>Filter Semester</label>
+            <select id="lapnil-semester">
+              <option value="Ganjil">Ganjil (Jul - Des)</option>
+              <option value="Genap">Genap (Jan - Jun)</option>
+              <option value="">Semua Semester</option>
+            </select>
+          </div>
         </div>
 
         <div class="bobot-box">
@@ -1279,6 +1288,7 @@
           <p style="font-size:12px; color:#475569;">
             Kelas: <strong id="lbl-lapnil-kls"></strong> |
             Mata Pelajaran: <strong id="lbl-lapnil-mpl"></strong> |
+            Semester: <strong id="lbl-lapnil-sem"></strong> |
             KKTP: <strong id="lbl-lapnil-kkm"></strong> |
             Bobot NR: <strong id="lbl-lapnil-bobot"></strong>
           </p>
@@ -3065,6 +3075,13 @@
       if (prev && list.some(b => b.v === prev)) sel.value = prev;
     }
 
+    function initLapNilaiFilter() {
+      const m = now.getMonth() + 1, y = now.getFullYear();
+      const startYear = m >= 7 ? y : y - 1;
+      document.getElementById('lapnil-ta').value = `${startYear}/${startYear + 1}`;
+      document.getElementById('lapnil-semester').value = m >= 7 ? 'Ganjil' : 'Genap';
+    }
+
     function initLapJurnalFilter() {
       const m = now.getMonth() + 1, y = now.getFullYear();
       const startYear = m >= 7 ? y : y - 1;
@@ -3145,6 +3162,9 @@
       const kelas = document.getElementById('lapnil-kelas').value;
       const mapel = document.getElementById('lapnil-mapel').value;
       const kkm = Number(document.getElementById('lapnil-kkm').value) || 75;
+      const semNil = document.getElementById('lapnil-semester').value;
+      const taNil = document.getElementById('lapnil-ta').value.trim();
+      const bulanAllowed = new Set(getBulanSemester(semNil, taNil).map(b => b.v));
       const bRph = Number(document.getElementById('bobot-rph').value) || 0;
       const bUts = Number(document.getElementById('bobot-uts').value) || 0;
       const bUas = Number(document.getElementById('bobot-uas').value) || 0;
@@ -3162,7 +3182,7 @@
           redirect: 'follow'
         });
         const data = await res.json();
-        const rows = data.rows || [];
+        const rows = (data.rows || []).filter(r => bulanAllowed.has(normalizeAgendaDate(r.Tanggal).substring(0, 7)));
 
         const siswaKelas = MASTER_DATA.siswa
           .filter(s => String(s.Kelas).trim() === kelas)
@@ -3184,6 +3204,7 @@
         document.getElementById('lapnil-header-info').style.display = 'block';
         document.getElementById('lbl-lapnil-kls').innerText = kelas;
         document.getElementById('lbl-lapnil-mpl').innerText = mapel;
+        document.getElementById('lbl-lapnil-sem').innerText = (semNil || 'Semua Semester') + ' ' + taNil;
         document.getElementById('lbl-lapnil-kkm').innerText = kkm;
         document.getElementById('lbl-lapnil-bobot').innerText = `RPH ${bRph}% | UTS ${bUts}% | UAS ${bUas}%`;
 
@@ -3286,7 +3307,8 @@
         { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 6 }, { wch: 6 }
       ];
       XLSX.utils.book_append_sheet(wb, ws, 'Leger_Nilai');
-      XLSX.writeFile(wb, `Leger_Nilai_${kelas.replace(/\s+/g, '_')}_${mapel.replace(/\s+/g, '_')}.xlsx`);
+      const semFile = document.getElementById('lapnil-semester').value || 'Semua';
+      XLSX.writeFile(wb, `Leger_Nilai_${kelas.replace(/\s+/g, '_')}_${mapel.replace(/\s+/g, '_')}_${semFile}.xlsx`);
     }
 
     function validateWipeButton() {
@@ -3917,6 +3939,7 @@
     }
 
     initLapJurnalFilter();
+    initLapNilaiFilter();
   </script>
 </body>
 </html>
