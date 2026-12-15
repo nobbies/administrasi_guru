@@ -409,6 +409,21 @@
       text-align: center; z-index: 40;
     }
     .btn-float { width: 100%; max-width: 420px; border-radius: 30px; padding: 14px; }
+
+    .btn-warning { background: #f59e0b; color: #0f172a; }
+    .btn-warning:hover { background: #d97706; color: white; }
+    .koreksi-banner {
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px; font-size: 12px; color: #78350f;
+    }
+    .koreksi-hint {
+      background: #f5f3ff; border: 1px solid #ddd6fe; color: #4c1d95;
+      border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .st-cell-clickable { cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; }
+    .st-cell-clickable:hover { outline: 2px solid #7c3aed; background: #ede9fe !important; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -615,12 +630,25 @@
     <!-- MODUL 2: PRESENSI VISUAL -->
     <section id="mod-presensi" class="module-pane hidden">
       <div class="card">
-        <div class="section-title"><i class="fa-solid fa-user-check" style="color:var(--hadir);"></i> Input Presensi Siswa</div>
+        <div class="section-title"><i class="fa-solid fa-user-check" style="color:var(--hadir);"></i> Input &amp; Perbaikan Presensi Siswa</div>
         <div class="form-grid">
-          <div><label>Kelas</label><select id="pres-kelas" onchange="renderPresensiCards()"><option value="" selected disabled>Pilih...</option></select></div>
-          <div><label>Mata Pelajaran</label><select id="pres-mapel"><option value="" selected disabled>Pilih...</option></select></div>
-          <div><label>Tanggal (Otomatis)</label><input type="date" id="pres-tanggal" disabled></div>
+          <div><label>Kelas</label><select id="pres-kelas" onchange="onPresensiFilterChange()"><option value="" selected disabled>Pilih...</option></select></div>
+          <div><label>Mata Pelajaran</label><select id="pres-mapel" onchange="onPresensiFilterChange()"><option value="" selected disabled>Pilih...</option></select></div>
+          <div>
+            <label>Tanggal Presensi</label>
+            <input type="date" id="pres-tanggal" onchange="onPresensiFilterChange()">
+          </div>
         </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+          <button type="button" id="btn-muat-presensi-tersimpan" class="btn btn-warning" style="padding:8px 14px; font-size:12px;" onclick="muatPresensiTanggalTerpilih()">
+            <i class="fa-solid fa-rotate"></i> Muat Data Tersimpan Tanggal Ini
+          </button>
+          <button type="button" class="btn" style="background:#475569; padding:8px 14px; font-size:12px;" onclick="resetTanggalPresensiHariIni()">
+            <i class="fa-solid fa-calendar-day"></i> Kembali ke Hari Ini
+          </button>
+          <span id="pres-mode-badge" style="font-size:12px; font-weight:700; color:var(--muted);">Mode: Input Baru</span>
+        </div>
+        <div id="pres-koreksi-info" class="koreksi-banner hidden"></div>
         <input type="text" id="pres-cari" onkeyup="filterPresensiCards()" placeholder="Cari nama atau NIS siswa...">
       </div>
 
@@ -1183,7 +1211,10 @@
       <div class="card" style="padding:14px;">
         <div id="rekap-header-info" style="margin-bottom:12px; display:none;">
           <h3 style="font-size:15px; color:#0f172a; margin-bottom:2px;">DAFTAR HADIR SISWA — SEMESTER <span id="lbl-rek-sem"></span></h3>
-          <p style="font-size:12px; color:#475569;">Kelas: <strong id="lbl-rek-kls"></strong> | Mata Pelajaran: <strong id="lbl-rek-mpl"></strong></p>
+          <p style="font-size:12px; color:#475569; margin-bottom:8px;">Kelas: <strong id="lbl-rek-kls"></strong> | Mata Pelajaran: <strong id="lbl-rek-mpl"></strong></p>
+          <div class="koreksi-hint no-print">
+            <span><i class="fa-solid fa-mouse-pointer"></i> <strong>Tips Perbaikan Absen:</strong> Klik langsung kotak status kehadiran pada kolom tanggal untuk memperbaiki absen siswa secara satuan.</span>
+          </div>
         </div>
         <div class="table-wrap" id="rekap-matrix-container">
           <p style="text-align:center; color:var(--muted); padding:24px 0;">Pilih Kelas, Mata Pelajaran, dan Semester lalu klik <strong>Tampilkan Rekap</strong>.</p>
@@ -2730,6 +2761,87 @@
       return url;
     }
 
+    let PRESENSI_LOADED_MAP = {}; // key: nis -> { status, keterangan }
+    let IS_PRESENSI_KOREKSI_MODE = false;
+
+    function resetTanggalPresensiHariIni() {
+      document.getElementById('pres-tanggal').value = todayISO;
+      IS_PRESENSI_KOREKSI_MODE = false;
+      PRESENSI_LOADED_MAP = {};
+      updatePresensiModeIndicator(false);
+      renderPresensiCards();
+    }
+
+    function onPresensiFilterChange() {
+      PRESENSI_LOADED_MAP = {};
+      IS_PRESENSI_KOREKSI_MODE = false;
+      updatePresensiModeIndicator(false);
+      renderPresensiCards();
+    }
+
+    function updatePresensiModeIndicator(isKoreksi, countLoaded = 0) {
+      const badge = document.getElementById('pres-mode-badge');
+      const info = document.getElementById('pres-koreksi-info');
+      const btn = document.getElementById('btn-simpan-presensi');
+      if (isKoreksi) {
+        badge.innerHTML = `<span style="color:#b45309;"><i class="fa-solid fa-pen-to-square"></i> Mode Perbaikan (${countLoaded} data dimuat)</span>`;
+        info.classList.remove('hidden');
+        info.innerHTML = `<i class="fa-solid fa-circle-info"></i> Anda sedang mengoreksi presensi tersimpan pada tanggal terpilih. Ubah status siswa yang salah lalu klik <strong>SIMPAN PERBAIKAN ABSENSI</strong> (tidak akan menduplikasi baris di Google Sheets).`;
+        btn.innerText = 'SIMPAN PERBAIKAN ABSENSI';
+      } else {
+        badge.innerHTML = `<span style="color:var(--muted);">Mode: Input Baru</span>`;
+        info.classList.add('hidden');
+        info.innerHTML = '';
+        btn.innerText = 'KIRIM SEMUA ABSENSI';
+      }
+    }
+
+    async function muatPresensiTanggalTerpilih() {
+      const kelas = document.getElementById('pres-kelas').value;
+      const mapel = document.getElementById('pres-mapel').value;
+      const tanggal = document.getElementById('pres-tanggal').value || todayISO;
+      if (!kelas || !mapel) return alert('Silakan pilih Kelas dan Mata Pelajaran terlebih dahulu!');
+
+      const btnMuat = document.getElementById('btn-muat-presensi-tersimpan');
+      btnMuat.disabled = true;
+      btnMuat.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memuat...';
+
+      try {
+        const bulan = tanggal.substring(0, 7);
+        const res = await fetch(
+          `${API_URL}?action=getLaporanPresensi&pin=${encodeURIComponent(USER_PIN)}&kelas=${encodeURIComponent(kelas)}&mapel=${encodeURIComponent(mapel)}&bulan=${encodeURIComponent(bulan)}`,
+          { method: 'GET', redirect: 'follow' }
+        );
+        const data = await res.json();
+        const rows = (data.rows || []).filter(r => normalizeAgendaDate(r.Tanggal) === tanggal);
+
+        PRESENSI_LOADED_MAP = {};
+        rows.forEach(r => {
+          const nisKey = String(r.NIS || '').trim();
+          const namaKey = String(r.Nama_Siswa || '').trim().toLowerCase();
+          const entry = {
+            status: String(r.Status || 'Hadir').trim(),
+            keterangan: String(r.Keterangan || '').trim()
+          };
+          if (nisKey) PRESENSI_LOADED_MAP[nisKey] = entry;
+          if (namaKey) PRESENSI_LOADED_MAP['nama:' + namaKey] = entry;
+        });
+
+        IS_PRESENSI_KOREKSI_MODE = rows.length > 0;
+        updatePresensiModeIndicator(IS_PRESENSI_KOREKSI_MODE, rows.length);
+        renderPresensiCards();
+
+        if (rows.length === 0) {
+          alert(`Belum ada data presensi tersimpan untuk ${kelas} (${mapel}) pada tanggal ${tanggal}.`);
+        }
+      } catch (err) {
+        alert('Gagal memuat data presensi tersimpan: ' + err.message);
+      } finally {
+        btnMuat.disabled = false;
+        btnMuat.innerHTML = '<i class="fa-solid fa-rotate"></i> Muat Data Tersimpan Tanggal Ini';
+      }
+    }
+
     function renderPresensiCards() {
       const kelas = document.getElementById('pres-kelas').value;
       const container = document.getElementById('presensi-cards-container');
@@ -2739,21 +2851,35 @@
         return;
       }
       container.innerHTML = '';
+      const validStatuses = ['Hadir', 'Dispen', 'Sakit', 'Izin', 'Alpa'];
       list.forEach((s, idx) => {
         const nis = s.NIS ? String(s.NIS) : `SWS-${idx + 1}`;
         const nama = s.Nama_Lengkap || '';
         const foto = s.Foto_URL || s.Foto_Siswa || '';
+        const loaded = PRESENSI_LOADED_MAP[nis] || PRESENSI_LOADED_MAP['nama:' + nama.trim().toLowerCase()] || null;
+        const currentStatus = (loaded && validStatuses.includes(loaded.status)) ? loaded.status : 'Hadir';
+        const currentKet = loaded ? loaded.keterangan : '';
+
+        const opts = [
+          { val: 'Hadir', lbl: 'H', color: 'var(--hadir)' },
+          { val: 'Dispen', lbl: 'D', color: 'var(--dispen)' },
+          { val: 'Sakit', lbl: 'S', color: 'var(--sakit)' },
+          { val: 'Izin', lbl: 'I', color: 'var(--izin)' },
+          { val: 'Alpa', lbl: 'A', color: 'var(--alpa)' }
+        ];
+
+        const radiosHtml = opts.map(o =>
+          `<label class="radio-opt" style="color:${o.color}"><input type="radio" name="st_${idx}" value="${o.val}" ${currentStatus === o.val ? 'checked' : ''}> ${o.lbl}</label>`
+        ).join('');
+
         container.innerHTML += `
           <div class="student-card" data-nama="${escapeAttr(nama.toLowerCase())}" data-nis="${escapeAttr(nis.toLowerCase())}" data-raw-nama="${escapeAttr(nama)}" data-raw-nis="${escapeAttr(nis)}">
             <div class="photo-frame"><img src="${escapeAttr(fixDrivePhoto(foto))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_PHOTO}';"></div>
             <div class="st-name">${escapeHtml(nama)}</div>
             <div class="st-nis">ID: ${escapeHtml(nis)}</div>
-            <div class="radio-bar">
-              <label class="radio-opt" style="color:var(--hadir)"><input type="radio" name="st_${idx}" value="Hadir" checked> H</label>
-              <label class="radio-opt" style="color:var(--dispen)"><input type="radio" name="st_${idx}" value="Dispen"> D</label>
-              <label class="radio-opt" style="color:var(--sakit)"><input type="radio" name="st_${idx}" value="Sakit"> S</label>
-              <label class="radio-opt" style="color:var(--izin)"><input type="radio" name="st_${idx}" value="Izin"> I</label>
-              <label class="radio-opt" style="color:var(--alpa)"><input type="radio" name="st_${idx}" value="Alpa"> A</label>
+            <div class="radio-bar">${radiosHtml}</div>
+            <div style="margin-top:10px; text-align:left;">
+              <input type="text" class="pres-ket-input" value="${escapeAttr(currentKet)}" placeholder="Catatan / alasan koreksi (opsional)..." style="font-size:12px; padding:7px 10px;">
             </div>
           </div>`;
       });
@@ -2790,7 +2916,7 @@
     async function submitPresensi() {
       const kelas = document.getElementById('pres-kelas').value;
       const mapel = document.getElementById('pres-mapel').value;
-      const tanggal = document.getElementById('pres-tanggal').value;
+      const tanggal = document.getElementById('pres-tanggal').value || todayISO;
       if (!kelas || !mapel) return alert('Silakan pilih Kelas dan Mata Pelajaran!');
 
       const cards = document.querySelectorAll('.student-card');
@@ -2803,18 +2929,84 @@
       const records = [];
       cards.forEach((card, idx) => {
         const status = card.querySelector(`input[name="st_${idx}"]:checked`).value;
-        records.push({ nis: card.dataset.rawNis, nama: card.dataset.rawNama, status, keterangan: '' });
+        const ketEl = card.querySelector('.pres-ket-input');
+        const keterangan = ketEl ? ketEl.value.trim() : '';
+        records.push({ nis: card.dataset.rawNis, nama: card.dataset.rawNama, status, keterangan });
       });
 
+      const isKoreksi = IS_PRESENSI_KOREKSI_MODE;
       try {
-        await postToDrive({ action: 'simpanPresensi', tanggal, kelas, mapel, records });
-        alert('Presensi ' + records.length + ' siswa berhasil dikirim ke Google Drive!');
-        cards.forEach(c => c.style.opacity = '0.55');
+        await postToDrive({
+          action: isKoreksi ? 'koreksiPresensiBatch' : 'simpanPresensi',
+          upsert: isKoreksi,
+          tanggal,
+          kelas,
+          mapel,
+          records
+        });
+        alert(
+          (isKoreksi ? 'Perbaikan presensi ' : 'Presensi ') +
+          records.length +
+          ' siswa berhasil disimpan ke Google Drive!'
+        );
+        cards.forEach(c => c.style.opacity = '0.75');
+        await initDatabase(USER_PIN, true);
       } catch (e) {
         alert('Gagal mengirim: ' + e.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = 'KIRIM SEMUA ABSENSI';
+        btn.innerText = IS_PRESENSI_KOREKSI_MODE ? 'SIMPAN PERBAIKAN ABSENSI' : 'KIRIM SEMUA ABSENSI';
+      }
+    }
+
+    function openKoreksiAbsenModal({ tanggal, kelas, mapel, nis, nama, statusLama, keteranganLama = '' }) {
+      document.getElementById('kor-abs-tanggal').value = normalizeAgendaDate(tanggal) || todayISO;
+      document.getElementById('kor-abs-kelas').value = kelas || '';
+      document.getElementById('kor-abs-mapel').value = mapel || '';
+      document.getElementById('kor-abs-nis').value = nis || '';
+      document.getElementById('kor-abs-nama').value = nama || '';
+      document.getElementById('kor-abs-siswa').value = `${nama || ''} (${nis || '-'})`;
+      const kodeToStatus = { H: 'Hadir', D: 'Dispen', S: 'Sakit', I: 'Izin', A: 'Alpa' };
+      const mappedStatus = kodeToStatus[statusLama] || statusLama || 'Hadir';
+      document.getElementById('kor-abs-status').value = mappedStatus;
+      document.getElementById('kor-abs-ket').value = keteranganLama || '';
+      document.getElementById('modal-koreksi-absen').classList.remove('hidden');
+    }
+
+    function closeKoreksiAbsenModal() {
+      document.getElementById('modal-koreksi-absen').classList.add('hidden');
+    }
+
+    async function submitKoreksiAbsen(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-simpan-koreksi-absen');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MENYIMPAN...';
+
+      const payload = {
+        action: 'koreksiPresensi',
+        tanggal: document.getElementById('kor-abs-tanggal').value,
+        kelas: document.getElementById('kor-abs-kelas').value,
+        mapel: document.getElementById('kor-abs-mapel').value,
+        nis: document.getElementById('kor-abs-nis').value,
+        nama: document.getElementById('kor-abs-nama').value,
+        status: document.getElementById('kor-abs-status').value,
+        keterangan: document.getElementById('kor-abs-ket').value.trim()
+      };
+
+      try {
+        await postToDrive(payload);
+        closeKoreksiAbsenModal();
+        await initDatabase(USER_PIN, true);
+        if (!document.getElementById('mod-rekap').classList.contains('hidden')) {
+          await loadRekapLaporan();
+        }
+        alert(`Presensi ${payload.nama} pada ${payload.tanggal} berhasil diperbarui menjadi ${payload.status}.`);
+      } catch (err) {
+        alert('Gagal menyimpan perbaikan absen: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Simpan Perbaikan';
       }
     }
 
@@ -2996,11 +3188,14 @@
 
         const kodeMap = { Hadir: 'H', Dispen: 'D', Sakit: 'S', Izin: 'I', Alpa: 'A' };
         const statusMap = {};
+        const ketMap = {};
         semRows.forEach(r => {
           const keySiswa = String(r.NIS || r.Nama_Siswa).trim();
-          const tgl = String(r.Tanggal).substring(0, 10);
+          const tgl = normalizeAgendaDate(r.Tanggal);
           if (!statusMap[keySiswa]) statusMap[keySiswa] = {};
+          if (!ketMap[keySiswa]) ketMap[keySiswa] = {};
           statusMap[keySiswa][tgl] = kodeMap[r.Status] || r.Status;
+          if (r.Keterangan) ketMap[keySiswa][tgl] = String(r.Keterangan).trim();
         });
 
         document.getElementById('rekap-header-info').style.display = 'block';
@@ -3026,6 +3221,7 @@
         siswaKelas.forEach((s, idx) => {
           const nis = String(s.NIS || '').trim();
           const nama = String(s.Nama_Lengkap || '').trim();
+          const keySiswa = statusMap[nis] ? nis : nama;
           const rec = statusMap[nis] || statusMap[nama] || {};
           let cntH = 0, cntD = 0, cntS = 0, cntI = 0, cntA = 0;
 
@@ -3039,7 +3235,14 @@
             else if (st === 'I') cntI++;
             else if (st === 'A') cntA++;
 
-            html += `<td class="st-cell st-${escapeAttr(st)}">${escapeHtml(st)}</td>`;
+            if (tgl) {
+              const kodeToFull = { H: 'Hadir', D: 'Dispen', S: 'Sakit', I: 'Izin', A: 'Alpa' };
+              const stFull = kodeToFull[st] || 'Hadir';
+              const ketCur = (ketMap[keySiswa] && ketMap[keySiswa][tgl]) ? ketMap[keySiswa][tgl] : '';
+              html += `<td class="st-cell st-cell-clickable st-${escapeAttr(st)}" title="Klik untuk memperbaiki presensi ${escapeAttr(nama)} (${escapeAttr(tgl)})" onclick="openKoreksiAbsenModal({ tanggal: '${escapeAttr(tgl)}', kelas: '${escapeAttr(kelas)}', mapel: '${escapeAttr(mapel)}', nis: '${escapeAttr(nis)}', nama: '${escapeAttr(nama)}', statusLama: '${escapeAttr(stFull)}', keteranganLama: '${escapeAttr(ketCur)}' })">${escapeHtml(st)}</td>`;
+            } else {
+              html += `<td class="st-cell"></td>`;
+            }
           }
 
           const totalEfektif = uniqueDates.length;
@@ -3950,5 +4153,54 @@
     initLapJurnalFilter();
     initLapNilaiFilter();
   </script>
+
+  <!-- MODAL PERBAIKAN PRESENSI SISWA -->
+  <div id="modal-koreksi-absen" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title"><i class="fa-solid fa-pen-to-square" style="color:#d97706;"></i> Perbaikan Presensi Siswa</div>
+        <button type="button" class="modal-close" onclick="closeKoreksiAbsenModal()">&times;</button>
+      </div>
+      <form onsubmit="submitKoreksiAbsen(event)">
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;">
+          <div>
+            <label>Tanggal Pertemuan</label>
+            <input type="date" id="kor-abs-tanggal" required>
+          </div>
+          <div class="form-grid" style="margin-bottom:0;">
+            <div><label>Kelas</label><input type="text" id="kor-abs-kelas" disabled></div>
+            <div><label>Mata Pelajaran</label><input type="text" id="kor-abs-mapel" disabled></div>
+          </div>
+          <div>
+            <label>Siswa</label>
+            <input type="text" id="kor-abs-siswa" disabled>
+          </div>
+          <input type="hidden" id="kor-abs-nis">
+          <input type="hidden" id="kor-abs-nama">
+          <div>
+            <label>Status Kehadiran Baru</label>
+            <select id="kor-abs-status" required>
+              <option value="Hadir">Hadir (H)</option>
+              <option value="Dispen">Dispen (D)</option>
+              <option value="Sakit">Sakit (S)</option>
+              <option value="Izin">Izin (I)</option>
+              <option value="Alpa">Alpa (A)</option>
+            </select>
+          </div>
+          <div>
+            <label>Keterangan / Alasan Koreksi</label>
+            <input type="text" id="kor-abs-ket" placeholder="Contoh: Salah klik Alpa, siswa sebenarnya Sakit / Hadir">
+          </div>
+        </div>
+        <div class="modal-actions" style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn" style="background:#64748b; padding:10px 16px;" onclick="closeKoreksiAbsenModal()">Batal</button>
+          <button type="submit" id="btn-simpan-koreksi-absen" class="btn btn-success" style="padding:10px 18px;">
+            <i class="fa-solid fa-check"></i> Simpan Perbaikan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 </body>
 </html>
